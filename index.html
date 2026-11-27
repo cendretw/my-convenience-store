@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 超商大亨 — Made by Daphne Lin 2026 — 龍騰版高中英文 第一冊 Lesson 8 複習遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', 'Noto Sans TC', sans-serif; }
+    html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; }
+    button { font-family: inherit; }
+    @keyframes modalPopIn { 0% { opacity: 0; transform: translateY(20px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  </style>
+</head>
+<body>
+  <script>
+    // 單字資料庫與音效／朗讀（龍騰版高中英文 第一冊 Lesson 8）
+    const vocabDatabase = {
+      familiar: { word: "familiar", kk: "[fəˋmɪljɚ]", pos: "adj.", zh: "熟悉的", enDef: "well-known to someone, usually because that thing or person has often been seen or heard", synonyms: "well-known, common, recognizable", antonyms: "unfamiliar, strange, alien", collocations: "be familiar to sb / be familiar with sth / look familiar", example: "Japanese cartoon characters such as Doraemon, Pikachu, and Totoro are familiar to kids all over the world.", exampleZh: "像是哆啦A夢、皮卡丘和龍貓等日本卡通人物，對世界各地的孩子來說都很熟悉。" },
+      urge: { word: "urge", kk: "[ɝdʒ]", pos: "n. [C] / vt.", zh: "衝動；催促", enDef: "a strong desire to do something", synonyms: "desire, impulse, craving", antonyms: "hesitation, reluctance", collocations: "have an urge to V / resist the urge / feel a sudden urge", example: "Jason had an urge to change his daily routine, so he went swimming after work instead of going straight home.", exampleZh: "Jason 有一股想改變日常作息的衝動，所以下班後去游泳而不是直接回家。" },
+      strategy: { word: "strategy", kk: "[ˋstrætədʒɪ]", pos: "n. [C]", zh: "策略", enDef: "a plan or method used to achieve a certain aim", synonyms: "plan, tactic, approach, method", antonyms: "improvisation", collocations: "marketing strategy / adopt a strategy / develop a strategy", example: "The salesman's strategy for closing a deal is to describe the features that make his products better than other companies'.", exampleZh: "這位業務員成交的策略是描述讓自家產品優於其他公司的特色。" },
+      visible: { word: "visible", kk: "[ˋvɪzəb!]", pos: "adj.", zh: "看得見的", enDef: "able to be seen", synonyms: "noticeable, observable, apparent", antonyms: "invisible, hidden, concealed", collocations: "visible to the naked eye / clearly visible / become visible", example: "In the sky there are 9,096 stars that are visible to the naked eye.", exampleZh: "在天空中，肉眼可見的星星有 9,096 顆。" },
+      purchase: { word: "purchase", kk: "[ˋpɝtʃəs]", pos: "vt. / n. [C]", zh: "購買", enDef: "to buy", synonyms: "buy, acquire, obtain", antonyms: "sell, return", collocations: "make a purchase / impulse purchase / purchase goods", example: "Many people like to purchase goods inside international airports because they don't need to pay taxes.", exampleZh: "許多人喜歡在國際機場內購買商品，因為不需要付稅。" },
+      profitable: { word: "profitable", kk: "[ˋprɑfɪtəb!]", pos: "adj.", zh: "有利潤的", enDef: "(used for a product or business activity) able to make money", synonyms: "lucrative, money-making, rewarding", antonyms: "unprofitable, money-losing", collocations: "highly profitable / profitable business / profitable item", example: "The locals that live near this harbor have opened several highly profitable seafood restaurants.", exampleZh: "住在這座港口附近的當地人開了好幾家利潤豐厚的海鮮餐廳。" },
+      similarly: { word: "similarly", kk: "[ˋsɪməlɚlɪ]", pos: "adv.", zh: "同樣地；相似地", enDef: "used to indicate that two or more facts, actions, statements, etc. are almost the same", synonyms: "likewise, in the same way", antonyms: "differently, conversely, on the contrary", collocations: "similarly, ... / act similarly / be similarly priced", example: "Many Arctic birds fly south when winter approaches. Similarly, monarch butterflies fly to warmer places during the cold season.", exampleZh: "許多北極鳥類在冬天來臨時會往南飛。同樣地，帝王斑蝶在寒冷季節也會飛往較溫暖的地方。" },
+      aim: { word: "aim", kk: "[em]", pos: "vt. / n. [C]", zh: "針對；對象是；目標", enDef: "to direct something, such as information, a product, or some action, at a certain person or group of people", synonyms: "target, direct, intend", antonyms: "ignore, neglect", collocations: "be aimed at sb / aim to V / achieve one's aim", example: "This picture book is aimed primarily at children under the age of five.", exampleZh: "這本繪本的主要對象是五歲以下的兒童。" },
+      impulse: { word: "impulse", kk: "[ˋɪmpʌls]", pos: "n. [U, C]", zh: "衝動", enDef: "a sudden urge to do something, usually without thinking about the possible results", synonyms: "urge, whim, sudden desire", antonyms: "restraint, caution, deliberation", collocations: "on impulse / impulse buying (purchase) / control one's impulse", example: "Kate bought an expensive pair of shoes on impulse but later realized she didn't need them.", exampleZh: "Kate 一時衝動買了一雙昂貴的鞋子，但後來才發現自己並不需要。" },
+      display: { word: "display", kk: "[dɪˋsple]", pos: "vt. / n. [U, C]", zh: "展示；陳列", enDef: "to put something somewhere so people can easily see it", synonyms: "exhibit, show, present", antonyms: "hide, conceal, cover", collocations: "on display / display products / window display", example: "The scooter shop displays some of its most popular models on the front sidewalk to attract potential buyers.", exampleZh: "這家機車行把一些最受歡迎的車款陳列在店前人行道上，以吸引潛在買家。" },
+      offer: { word: "offer", kk: "[ˋɔfɚ]", pos: "n. [C] / vt.", zh: "特價；提供", enDef: "a discounted price for something, usually for a short period of time", synonyms: "deal, promotion, discount, provide", antonyms: "refusal, withdrawal", collocations: "special offer / limited-time offer / accept an offer", example: "The buy-two-get-one-free offer on all baked items at this bakery will only last until October 31.", exampleZh: "這家麵包店所有烘焙商品買二送一的特價活動只持續到 10 月 31 日。" },
+      customer: { word: "customer", kk: "[ˋkʌstəmɚ]", pos: "n. [C]", zh: "顧客；客戶", enDef: "a person or company that buys goods or services from a shop or business", synonyms: "shopper, buyer, client, consumer", antonyms: "seller, vendor, merchant", collocations: "regular customer / customer service / attract customers", example: "Mrs. Stewart is used to dealing with angry people because she handles all the customer complaints for a large store.", exampleZh: "Stewart 太太習慣應付生氣的人，因為她負責處理一家大型商店的所有客訴。" },
+      advantage: { word: "advantage", kk: "[ədˋvæntɪdʒ]", pos: "n. [U, C]", zh: "優勢；有利條件", enDef: "something that helps one be better or more successful than others", synonyms: "benefit, edge, upper hand", antonyms: "disadvantage, drawback, weakness", collocations: "take advantage of / to one's advantage / have an advantage over", example: "It would be to the company's advantage to promote their new product because the public is not familiar with it.", exampleZh: "推廣新產品對這家公司會很有利，因為大眾對它還不熟悉。" },
+      eventually: { word: "eventually", kk: "[ɪˋvɛntʃʊəlɪ]", pos: "adv.", zh: "最後", enDef: "in the end, usually after a long period of time or many difficulties", synonyms: "finally, ultimately, in the end", antonyms: "initially, at first, originally", collocations: "eventually end up V-ing / eventually succeed", example: "Raymond failed the GEPT the first time, but he tried again and eventually got an excellent score.", exampleZh: "Raymond 第一次全民英檢沒過，但他再試了一次，最後拿到了優異的成績。" },
+      trap: { word: "trap", kk: "[træp]", pos: "n. [C] / vt.", zh: "圈套；困住", enDef: "a plan to trick people, either by catching them or by making them do something they don't want to", synonyms: "trick, snare, pitfall", antonyms: "release, free, rescue", collocations: "fall into a trap / set a trap / avoid a trap", example: "When the boy acted like he was crying, the mother fell into his trap and bought the cookies for him.", exampleZh: "當男孩假裝在哭時，媽媽掉進了他的圈套，買了餅乾給他。" },
+      aware: { word: "aware", kk: "[əˋwɛr]", pos: "adj.", zh: "知道；意識到", enDef: "knowing or realizing something", synonyms: "conscious, mindful, alert", antonyms: "unaware, ignorant, oblivious", collocations: "be aware of / become aware that / raise awareness", example: "None of the students was aware that their teacher was actually a famous author.", exampleZh: "沒有一個學生知道他們的老師其實是一位知名作家。" },
+      clever: { word: "clever", kk: "[ˋklɛvɚ]", pos: "adj.", zh: "聰明的", enDef: "showing or done in a way that shows intelligent thinking", synonyms: "smart, ingenious, shrewd, cunning", antonyms: "foolish, silly, naive", collocations: "clever strategy / clever idea / clever trick", example: "The teacher was really impressed with the students' clever ideas in their reports.", exampleZh: "老師對學生在報告中展現的聰明點子印象非常深刻。" },
+      "be likely to": { word: "be likely to", kk: "[bi ˋlaɪklɪ tu]", pos: "phr.", zh: "有可能會", enDef: "to have a good chance of doing something", synonyms: "tend to, be apt to, be inclined to", antonyms: "be unlikely to", collocations: "be most likely to V / be highly likely to happen", example: "The home team is likely to beat the visiting team with the support of all their fans.", exampleZh: "在所有球迷的支持下，主隊很有可能會擊敗客隊。" },
+      "within reach": { word: "within (...) reach", kk: "[wɪˋðɪn ritʃ]", pos: "phr.", zh: "在（…）伸手可及的範圍內", enDef: "able to be reached from a certain distance", synonyms: "close at hand, accessible, nearby", antonyms: "out of reach, beyond reach", collocations: "within quick reach / within arm's reach / keep sth within reach", example: "Parents should never leave scissors or other dangerous items within arm's reach of their young children.", exampleZh: "父母絕不應該把剪刀或其他危險物品放在幼兒伸手可及的地方。" },
+      "line up": { word: "line up", kk: "[laɪn ʌp]", pos: "phr.", zh: "排隊", enDef: "to make a line and wait for something", synonyms: "queue up, stand in line", antonyms: "cut in line, jump the queue", collocations: "line up at the counter / line up to pay / wait in line", example: "The announcement reminded passengers to line up before they boarded the plane.", exampleZh: "廣播提醒乘客在登機前先排隊。" },
+      "take advantage of": { word: "take advantage of", kk: "[tek ədˋvæntɪdʒ ʌv]", pos: "phr.", zh: "利用", enDef: "to profit by something", synonyms: "make use of, utilize, capitalize on", antonyms: "waste, miss out on", collocations: "take advantage of a trend / take full advantage of", example: "Some people took advantage of Eva's kindness by asking her too many favors.", exampleZh: "有些人利用 Eva 的善良，拜託她太多忙。" },
+      "set up": { word: "set up", kk: "[sɛt ʌp]", pos: "phr.", zh: "設立；設置", enDef: "to build something or put something together", synonyms: "establish, install, arrange", antonyms: "tear down, dismantle, remove", collocations: "set up seating areas / set up a booth / set up a business", example: "When it started to rain, the campers set up their tent immediately.", exampleZh: "開始下雨時，露營者立刻搭起了帳篷。" },
+      "start off": { word: "start off", kk: "[stɑrt ɔf]", pos: "phr.", zh: "開始", enDef: "to begin in a certain way or by doing a certain thing first", synonyms: "begin, kick off, commence", antonyms: "end up, finish, conclude", collocations: "start off with sth / start off by V-ing", example: "Mia and Noah started off their journey in France, then traveled across Europe, and eventually returned home safe and sound to England.", exampleZh: "Mia 和 Noah 從法國展開旅程，接著橫越歐洲，最後平安無事地回到英國的家。" },
+      invitingly: { word: "invitingly", kk: "[ɪnˋvaɪtɪŋlɪ]", pos: "adv. (認讀)", zh: "誘人地", enDef: "in an attractive or tempting way", synonyms: "temptingly, appealingly, attractively", antonyms: "uninvitingly, coldly", collocations: "slide open invitingly / smile invitingly", example: "The glass doors of the convenience store slide open invitingly.", exampleZh: "便利商店的玻璃門誘人地滑開。" },
+      goody: { word: "goody", kk: "[ˋgʊdɪ]", pos: "n. [C] (認讀)", zh: "糖果；好吃的東西", enDef: "something attractive or delicious to eat, especially sweet food", synonyms: "treat, snack, sweet, delicacy", antonyms: "—", collocations: "a bag full of goodies / sweet goodies", example: "You walk out with a whole bag full of drinks, snacks, and other goodies.", exampleZh: "你走出來時手裡提著滿滿一大袋飲料、零食和其他好吃的東西。" },
+      "eye-catching": { word: "eye-catching", kk: "[ˋaɪ͵kætʃɪŋ]", pos: "adj. (認讀)", zh: "引人注目的", enDef: "immediately noticeable because it is particularly interesting, bright, or attractive", synonyms: "striking, noticeable, conspicuous", antonyms: "unnoticeable, dull, plain", collocations: "eye-catching display / eye-catching strategy / eye-catching sign", example: "Another eye-catching convenience store strategy is to promote impulse purchases.", exampleZh: "另一個引人注目的便利商店策略是促銷衝動性購買。" },
+      "cash register": { word: "cash register", kk: "[ˋkæʃ ͵rɛdʒɪstɚ]", pos: "n. [C] (認讀)", zh: "收銀機", enDef: "a machine in a shop that records sales and holds money", synonyms: "checkout counter, till, POS terminal", antonyms: "—", collocations: "at the cash register / near cash registers / ring up at the register", example: "These are displayed near cash registers and are thus easily noticed.", exampleZh: "這些商品陳列在收銀機附近，因此很容易被注意到。" },
+      beverage: { word: "beverage", kk: "[ˋbɛvərɪdʒ]", pos: "n. [C] (認讀)", zh: "飲料", enDef: "any type of drink except water", synonyms: "drink, refreshment", antonyms: "solid food", collocations: "hot/cold beverage / alcoholic beverage / order a beverage", example: "Although these customers might start off with just a beverage, they often grow hungry over time.", exampleZh: "雖然這些顧客一開始可能只買一杯飲料，但隨著時間過去他們常常會覺得餓。" }
+    };
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playDoorChime() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [659.25, 523.25].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.28);
+        gain.gain.setValueAtTime(0.001, now + i * 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.28 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.28 + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.28); osc.stop(now + i * 0.28 + 0.6);
+      });
+    }
+
+    function playPopSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(700, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.1);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleGameSound() {
+      soundEnabled = !soundEnabled;
+      const b = document.getElementById('t3SoundBtn');
+      if (b) b.textContent = soundEnabled ? '🔔' : '🔕';
+    }
+  </script>
+
+  <!-- ====================================================================== -->
+  <!-- 🎮 3D 擬真便利商店大亨 (Three.js) — Lesson 8 Convenience Store Tycoon 3D -->
+  <!-- ====================================================================== -->
+  <style>
+    #t3d { position: fixed; inset: 0; z-index: 80; background: #0b1020; color: #0f172a; font-family: 'Inter','Noto Sans TC',sans-serif; overflow: hidden; }
+    #t3d.hidden { display: none; }
+    #t3Wrap { position: absolute; inset: 0; }
+    #t3Wrap canvas { display: block; touch-action: none; cursor: grab; }
+    #t3Labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+    .t3-lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 900; pointer-events: none; will-change: transform; }
+    .t3-bub { background: #fff; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 999px; padding: 2px 9px; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.28); }
+    .t3-angry { background: #e11d48; color: #fff; border: 2.5px solid #fde047; border-radius: 12px; padding: 4px 10px; font-size: 13px; pointer-events: auto; cursor: pointer; box-shadow: 0 6px 18px rgba(225,29,72,.6); animation: t3shake .55s infinite; }
+    .t3-angry small { display:block; font-size: 10px; color: #fef08a; }
+    @keyframes t3shake { 0%,100% { margin-left: 0 } 25% { margin-left: -3px } 75% { margin-left: 3px } }
+    .t3-money { color: #fde047; font-size: 19px; text-shadow: 0 2px 0 #92400e, 0 0 8px rgba(0,0,0,.7); }
+    .t3-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 16px; box-shadow: 0 10px 28px rgba(2,6,23,.45); }
+    #t3Top { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; pointer-events: none; }
+    #t3Top > * { pointer-events: auto; }
+    .t3-brand { display: flex; align-items: center; gap: 8px; background: #0f172a; color: #fff; border: 2px solid #f97316; border-radius: 14px; padding: 6px 12px; }
+    #t3LvBadge { background: linear-gradient(90deg,#f97316,#10b981,#dc2626); color: #fff; font-weight: 900; border-radius: 8px; padding: 3px 8px; font-size: 13px; }
+    #t3LvName { font-weight: 900; font-size: 15px; line-height: 1.1; }
+    .t3-sub { font-size: 11px; color: #94a3b8; font-weight: 700; }
+    .t3-stats { display: flex; gap: 6px; flex-wrap: wrap; }
+    .t3-stat { background: #0f172a; color: #fff; border: 1.5px solid #334155; border-radius: 12px; padding: 5px 11px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .t3-stat b { font-size: 17px; font-weight: 900; }
+    .t3-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .t3-btn { background: #1e293b; color: #f8fafc; border: 1.5px solid #475569; border-radius: 11px; padding: 7px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: .15s; }
+    .t3-btn:hover { background: #334155; }
+    .t3-btn.on { background: #f97316; border-color: #fdba74; }
+    .t3-exit { background: #e11d48; border-color: #fda4af; }
+    #t3Panel { position: absolute; left: 10px; top: 76px; bottom: 74px; width: 318px; z-index: 4; display: flex; flex-direction: column; overflow: hidden; }
+    .t3-ph { padding: 10px 14px; font-weight: 900; font-size: 15px; border-bottom: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    #t3Story { padding: 9px 14px; font-size: 13px; font-weight: 700; color: #334155; background: #fff7ed; border-bottom: 1px solid #fed7aa; line-height: 1.5; }
+    #t3Tasks { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .t3-task { border: 2px solid #e2e8f0; border-radius: 14px; padding: 9px; display: flex; gap: 9px; align-items: center; background: #fff; }
+    .t3-task.done { background: #ecfdf5; border-color: #34d399; }
+    .t3-ti { font-size: 26px; width: 34px; text-align: center; flex-shrink: 0; }
+    .t3-tb { flex: 1; min-width: 0; }
+    .t3-tt { font-weight: 900; font-size: 13.5px; color: #0f172a; }
+    .t3-td { font-size: 11.5px; font-weight: 600; color: #475569; line-height: 1.4; margin-top: 2px; }
+    .t3-tm { font-size: 11px; font-weight: 800; color: #9a3412; margin-top: 3px; }
+    .t3-go { flex-shrink: 0; background: #f97316; color: #fff; font-weight: 900; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; border: 0; cursor: pointer; }
+    .t3-go:hover { background: #ea580c; }
+    .t3-go.poor { background: #94a3b8; }
+    .t3-task.done .t3-go { background: #10b981; cursor: default; }
+    .t3-lvbar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 0 14px 8px; }
+    .t3-lvbar > div { height: 100%; background: linear-gradient(90deg,#f97316,#10b981); transition: width .4s; }
+    #t3Right { position: absolute; right: 10px; top: 76px; width: 300px; z-index: 4; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    #t3Right > * { pointer-events: auto; }
+    .t3-alert { background: #fff1f2; border: 2.5px solid #e11d48; border-radius: 14px; padding: 8px 10px; cursor: pointer; box-shadow: 0 8px 20px rgba(225,29,72,.35); }
+    .t3-alert:hover { background: #ffe4e6; }
+    .t3-alert .t3-tbar { height: 5px; background: #fecdd3; border-radius: 9px; margin-top: 5px; overflow: hidden; }
+    .t3-alert .t3-tbar > div { height: 100%; background: #e11d48; }
+    #t3Log { padding: 8px 10px; font-size: 12px; font-weight: 700; color: #1e293b; max-height: 190px; overflow: hidden; }
+    #t3Log div { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    #t3Log .good { color: #047857; } #t3Log .bad { color: #be123c; } #t3Log .level { color: #7c3aed; } #t3Log .warn { color: #b45309; }
+    #t3Bottom { position: absolute; left: 340px; right: 320px; bottom: 10px; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+    .t3-stock { display: flex; align-items: center; gap: 7px; background: #0f172a; color: #fff; border: 1.5px solid #334155; border-radius: 12px; padding: 6px 9px; font-size: 12px; font-weight: 800; }
+    .t3-sbar { width: 90px; height: 9px; background: #334155; border-radius: 9px; overflow: hidden; }
+    .t3-sbar > div { height: 100%; transition: width .3s; }
+    .t3-cams { display: flex; gap: 4px; background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 4px; }
+    .t3-cams button { background: transparent; color: #cbd5e1; font-size: 12px; font-weight: 800; border: 0; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+    .t3-cams button:hover { background: #334155; color: #fff; }
+    #t3Toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 9; background: #0f172a; color: #fde047; font-weight: 900; padding: 10px 18px; border-radius: 999px; border: 2px solid #f59e0b; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90vw; text-align: center; }
+    #t3Modal { position: absolute; inset: 0; z-index: 20; background: rgba(2,6,23,.62); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    #t3Modal.hidden { display: none; }
+    #t3ModalBox { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 24px; box-shadow: 0 28px 65px rgba(2,6,23,.8); padding: 22px; color: #0f172a; animation: modalPopIn .32s cubic-bezier(.16,1,.3,1); }
+    .t3-qopt { display: block; width: 100%; text-align: left; padding: 13px 15px; margin-top: 9px; border: 2.5px solid #cbd5e1; background: #fff; border-radius: 14px; font-size: 16.5px; font-weight: 800; color: #0f172a; cursor: pointer; transition: .15s; }
+    .t3-qopt:hover:not(:disabled) { border-color: #f97316; background: #fff7ed; }
+    .t3-qopt.ok { border-color: #10b981; background: #d1fae5; }
+    .t3-qopt.no { border-color: #e11d48; background: #ffe4e6; }
+    .t3-big { padding: 12px 18px; border-radius: 14px; font-weight: 900; font-size: 15px; border: 0; cursor: pointer; }
+    .t3-tier { border: 3px dashed #94a3b8; border-radius: 16px; padding: 10px; min-height: 64px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; background: #fff; cursor: pointer; }
+    .t3-tier.eye { border-color: #f59e0b; background: #fffbeb; }
+    .t3-tier.low { border-color: #38bdf8; background: #f0f9ff; }
+    .t3-chip { padding: 8px 11px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; font-weight: 900; font-size: 14px; cursor: pointer; }
+    .t3-chip small { display: block; font-size: 10.5px; color: #64748b; font-weight: 800; }
+    .t3-chip.sel { border-color: #f97316; background: #ffedd5; transform: scale(1.06); }
+    .t3-chip.wrong { border-color: #e11d48; background: #ffe4e6; }
+    .t3-chip.right { border-color: #10b981; background: #d1fae5; }
+    .t3-mobile-only { display: none; }
+    #t3Loading { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; color: #fde047; font-weight: 900; font-size: 18px; background: #0b1020; }
+    @media (max-width: 1100px) { #t3Credit { display: none; } }
+    @media (max-width: 1100px) { #t3Right { width: 250px; } #t3Bottom { left: 10px; right: 10px; bottom: 8px; } #t3Panel { bottom: 120px; } #t3Right { top: auto; bottom: 120px; } #t3Log { display: none; } }
+    @media (max-width: 760px) {
+      .t3-mobile-only { display: inline-block; }
+      #t3Panel { display: none; left: 8px; right: 8px; width: auto; top: auto; bottom: 108px; max-height: 58vh; }
+      #t3Panel.open { display: flex; }
+      #t3Right { right: 8px; width: 210px; }
+      .t3-stat { padding: 4px 8px; } .t3-stat b { font-size: 14px; }
+      .t3-sbar { width: 55px; }
+      .t3-brand { padding: 4px 8px; } #t3LvName { font-size: 13px; }
+    }
+  </style>
+
+  <div id="t3d" class="hidden">
+    <div id="t3Wrap"></div>
+    <div id="t3Labels"></div>
+    <div id="t3Loading">🏪 3D 便利商店載入中…</div>
+
+    <div id="t3Top">
+      <div class="t3-brand">
+        <span id="t3LvBadge">Lv1</span>
+        <div><div id="t3LvName">開店佈置</div><div id="t3LvEn" class="t3-sub">Store Setup</div></div>
+      </div>
+      <div class="t3-stats">
+        <div class="t3-stat" title="資金"><span>💰</span><b id="t3Money" style="color:#fbbf24">$150</b></div>
+        <div class="t3-stat" title="店長點數（答對題目獲得）"><span>⭐</span><b id="t3Stars" style="color:#fde047">0</b></div>
+        <div class="t3-stat" title="顧客好評"><span>😊</span><b id="t3Rating" style="color:#4ade80">3.5</b></div>
+        <div class="t3-stat" title="服務人次"><span>👥</span><b id="t3Served">0</b></div>
+      </div>
+      <div class="t3-btns">
+        <button class="t3-btn" id="t3PauseBtn" onclick="T3.togglePause()">⏸ 暫停</button>
+        <button class="t3-btn" id="t3SpeedBtn" onclick="T3.toggleSpeed()">⏩ x1</button>
+        <button class="t3-btn" onclick="T3.showCards()">🃏 策略卡 <span id="t3CardCount">0/6</span></button>
+        <button class="t3-btn t3-mobile-only" onclick="T3.togglePanel()">📋 任務</button>
+        <button class="t3-btn" onclick="T3.showHelp()">❔ 玩法</button>
+        <button class="t3-btn" id="t3SoundBtn" onclick="toggleGameSound()" title="音效開關">🔔</button>
+        <button class="t3-btn t3-exit" style="background:#1d4ed8;border-color:#93c5fd" onclick="T3.showBook()">📖 課本 L8</button>
+      </div>
+    </div>
+
+    <div id="t3Panel" class="t3-card">
+      <div class="t3-ph"><span>📋 本關任務</span><span id="t3Prog" style="font-size:12px;color:#9a3412">0/3</span></div>
+      <div class="t3-lvbar"><div id="t3LvBar" style="width:0%"></div></div>
+      <div id="t3Story"></div>
+      <div id="t3Tasks"></div>
+    </div>
+
+    <div id="t3Right">
+      <div id="t3Alerts" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="t3Log" class="t3-card"></div>
+    </div>
+
+    <div id="t3Bottom">
+      <div class="t3-stock">🍱 食物<div class="t3-sbar"><div id="t3FoodBar"></div></div><span id="t3FoodTxt">80%</span><button class="t3-btn" style="padding:4px 8px" onclick="T3.restock('food')">補貨 $40</button></div>
+      <div class="t3-stock">🥤 飲料<div class="t3-sbar"><div id="t3DrinkBar"></div></div><span id="t3DrinkTxt">80%</span><button class="t3-btn" style="padding:4px 8px" onclick="T3.restock('drink')">補貨 $40</button></div>
+      <div class="t3-cams">
+        <button onclick="T3.cam('overview')">🎥 全景</button>
+        <button onclick="T3.cam('top')">俯瞰</button>
+        <button onclick="T3.cam('shelf')">貨架</button>
+        <button onclick="T3.cam('checkout')">結帳</button>
+        <button onclick="T3.cam('seat')">座位</button>
+      </div>
+    </div>
+
+    <div id="t3Credit" style="position:absolute;left:14px;bottom:12px;z-index:4;font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,.75);padding:5px 11px;border-radius:999px;border:1px solid #334155;pointer-events:none">✨ Made by Daphne Lin 2026</div>
+    <div id="t3Toast"></div>
+    <div id="t3Modal" class="hidden"><div id="t3ModalBox"></div></div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    // ============================================================
+    // 0. 題庫（單字 / 片語 / 課文策略 / 句型 / 顧客服務英文）
+    // ============================================================
+    const VD = vocabDatabase;
+    const CLOZE = {
+      familiar: { s: "The “Welcome!” greeting at the door sounds ___ to everyone in Taiwan.", a: "familiar", d: ["visible", "profitable", "eventually"] },
+      invitingly: { s: "The glass doors of the store slide open ___, so you just walk in.", a: "invitingly", d: ["eventually", "similarly", "aware"] },
+      goody: { s: "You walk out with a bag full of drinks, snacks, and other ___.", a: "goodies", d: ["traps", "strategies", "urges"] },
+      urge: { s: "There’s no need to be embarrassed if you feel a sudden ___ to shop.", a: "urge", d: ["trap", "aim", "beverage"] },
+      strategy: { s: "Convenience stores use certain ___ to make you buy more.", a: "strategies", d: ["beverages", "goodies", "cash registers"] },
+      visible: { s: "The more ___ the products are, the easier it is for shoppers to notice them.", a: "visible", d: ["aware", "clever", "likely"] },
+      purchase: { s: "Products at eye level are easier for shoppers to notice and ___.", a: "purchase", d: ["aim", "trap", "line up"] },
+      profitable: { s: "Smart shop owners place their most ___ items at eye level to make more money.", a: "profitable", d: ["invisible", "aware", "similar"] },
+      similarly: { s: "Popular items are put at adults’ eye level. ___, toys are placed on lower shelves for kids.", a: "Similarly", d: ["Eventually", "Invitingly", "Unfortunately"] },
+      aim: { s: "Products that are ___ at children, such as toys, are placed on lower shelves.", a: "aimed", d: ["lined", "set", "started"] },
+      "be likely to": { s: "Items at eye level are most ___ be seen by shoppers.", a: "likely to", d: ["aware of", "aimed at", "within reach"] },
+      impulse: { s: "Candy bars near the register are often bought on ___, without much thinking.", a: "impulse", d: ["offer", "display", "advantage"] },
+      display: { s: "Small, cheap items are ___ near cash registers so everyone sees them.", a: "displayed", d: ["trapped", "aimed", "started"] },
+      "cash register": { s: "Customers line up at the ___ to pay for their things.", a: "cash register", d: ["beverage", "strategy", "goody"] },
+      "within reach": { s: "Candy bars are placed within quick ___, so you can grab them easily.", a: "reach", d: ["aim", "urge", "offer"] },
+      offer: { s: "Special ___, like “buy one, get one free,” make little extras more attractive.", a: "offers", d: ["traps", "urges", "aims"] },
+      customer: { s: "Since ___ are lining up anyway, they easily grab extra items.", a: "customers", d: ["strategies", "beverages", "traps"] },
+      "line up": { s: "People ___ at the cash register to pay for their snacks.", a: "line up", d: ["set up", "start off", "aim at"] },
+      "eye-catching": { s: "Another ___ strategy is to promote impulse purchases of cheap items.", a: "eye-catching", d: ["invisible", "unprofitable", "unfamiliar"] },
+      "take advantage of": { s: "Shops ___ this fact by setting up bar-style seating.", a: "take advantage of", d: ["line up for", "start off with", "fall into"] },
+      "set up": { s: "Many stores ___ bar-style seating or dining areas so people stay longer.", a: "set up", d: ["line up", "start off", "aim at"] },
+      "start off": { s: "Customers might ___ with just a beverage, but they buy more later.", a: "start off", d: ["set up", "line up", "take advantage"] },
+      beverage: { s: "Although they start off with just a ___, they often grow hungry over time.", a: "beverage", d: ["trap", "strategy", "cash register"] },
+      eventually: { s: "___, they end up purchasing microwave dinners and fruit packs.", a: "Eventually", d: ["Similarly", "Invitingly", "Visibly"] },
+      advantage: { s: "Having a 24-hour ATM gives our store a big ___ over other shops.", a: "advantage", d: ["trap", "urge", "impulse"] },
+      trap: { s: "To avoid falling into any of the ___ above, be a smart shopper.", a: "traps", d: ["offers", "goodies", "beverages"] },
+      aware: { s: "Try to be more ___ of the clever strategies stores use.", a: "aware", d: ["likely", "profitable", "visible"] },
+      clever: { s: "Stores use ___ strategies to get deeper into your pocket.", a: "clever", d: ["foolish", "invisible", "unprofitable"] }
+    };
+
+    const STRAT = {
+      hook: { tag: "📖 P1 課文理解", q: "Paragraph 1: You go into a convenience store to pick up just one item. What usually happens?", a: "You walk out with a whole bag of things you never thought of buying.", d: ["You can’t find the item, so you leave with nothing.", "You pay much more for that one item.", "The clerk tells you to leave."], e: "A few minutes later, you walk out with a whole bag full of drinks, snacks, and other goodies you never even thought of buying!" },
+      main: { tag: "📖 全文主旨", q: "What is the main idea of the passage?", a: "Convenience stores use clever strategies to make us spend more money.", d: ["Convenience stores are cheaper than supermarkets.", "Children should not go to convenience stores.", "Convenience stores should close at night."], e: "全文介紹三大策略：視線陳列、衝動購物、久留座位，並提醒我們保持警覺。" },
+      eye1: { tag: "📖 P2 策略一", q: "What does the rule “eye level is buy level” mean?", a: "Products at shoppers’ eye level are the most likely to be bought.", d: ["Shoppers should check prices with their eyes.", "Expensive products should be hidden.", "All products should be placed on the floor."], e: "The more visible the products are, the easier it is for shoppers to notice and purchase them." },
+      eye2: { tag: "📖 P2 策略一", q: "Where do smart shop owners usually place their most profitable and popular items?", a: "At the average shopper’s eye level.", d: ["On the top shelf near the ceiling.", "Behind the cash register.", "On the lowest shelf."], e: "...place their most profitable and popular items at the average shopper’s eye level." },
+      kids: { tag: "📖 P2 策略一", q: "Why are toys placed on lower shelves?", a: "So that younger shoppers will surely see them.", d: ["Because toys are too heavy.", "So that adults won’t buy them.", "Because toys are cheap."], e: "Products aimed at children, such as toys, are placed on lower shelves so that younger shoppers will surely see them." },
+      imp1: { tag: "📖 P3 策略二", q: "What kind of products are promoted as impulse purchases?", a: "Small, cheap items like candy bars.", d: ["Big, expensive TVs.", "Fresh vegetables and meat.", "Newspapers and magazines."], e: "...promote impulse purchases of small, cheap items like candy bars." },
+      imp2: { tag: "📖 P3 策略二", q: "Why are these small items displayed near cash registers?", a: "Customers lining up can easily notice and grab them.", d: ["The clerks want to eat them.", "They are too expensive to put on shelves.", "Nobody wants to buy them."], e: "Since customers are lining up at cash registers anyway, these items can easily be grabbed and added to their baskets on impulse." },
+      promo: { tag: "📖 P3 策略二", q: "Which special offer makes little “extras” even more attractive?", a: "Buy one, get one free.", d: ["No discounts at all.", "Pay double for one item.", "Buy ten, get nothing."], e: "Special offers, like “buy one, get one free,” make such little “extras” even more attractive." },
+      stay1: { tag: "📖 P4 策略三", q: "What have studies shown about customers?", a: "The longer people stay inside, the more products they buy.", d: ["The longer people stay, the less they buy.", "People never stay in stores.", "Customers hate seating areas."], e: "Studies have shown that the longer people stay inside, the more products they buy." },
+      stay2: { tag: "📖 P4 策略三", q: "How do shops make customers stay longer?", a: "By setting up bar-style seating or dining areas.", d: ["By playing very loud music.", "By turning off the lights.", "By locking the doors."], e: "Shops take advantage of this by setting up bar-style seating or dining areas." },
+      stay3: { tag: "📖 P4 策略三", q: "A customer starts off with just a beverage. What often happens in the end?", a: "He grows hungry and ends up buying a microwave dinner or fruit pack.", d: ["He leaves right after finishing the drink.", "He asks for his money back.", "He sells his beverage to others."], e: "...they often grow hungry over time. Eventually, they end up purchasing more things like microwave dinners and fruit packs." },
+      aware: { tag: "📖 P5 結論", q: "According to the writer, how can we avoid falling into these traps?", a: "Be more aware of the clever strategies stores use.", d: ["Never go to convenience stores again.", "Only shop at midnight.", "Always buy the things at eye level."], e: "To avoid falling into any of the traps above, try to be more aware of the clever strategies convenience stores use." },
+      comp1: { tag: "✍️ 句型 The + 比較級", q: "The longer people stay inside, ___ products they buy.", a: "the more", d: ["more", "the most", "much more"], e: "The + 比較級 ..., the + 比較級 ...（越…就越…）" },
+      comp2: { tag: "✍️ 句型 The + 比較級", q: "___ visible the products are, the easier it is for shoppers to notice them.", a: "The more", d: ["More", "The most", "Most"], e: "The more visible the products are, the easier it is ..." },
+      sothat: { tag: "✍️ 句型 so that", q: "Toys are placed on lower shelves ___ younger shoppers will surely see them.", a: "so that", d: ["so", "because of", "such"], e: "S + V + so that + S + V（為了…；好讓…）— that 後面的主詞不可省！" }
+    };
+
+    const CS = {
+      lost: { q: "顧客說：“Excuse me, I can’t find the tissues anywhere!” 哪個回答最好？", a: "Sorry! They’re on the middle shelf in aisle 1. Let me show you.", d: ["That’s not my problem.", "We only sell toys here.", "Please line up at the ATM."] },
+      food: { q: "顧客說：“There’s nothing left to eat on the shelves!” 哪個回答最好？", a: "I’m so sorry. We’ll restock the shelves right away.", d: ["Food is bad for you.", "Please come back next year.", "Our toys are on the lower shelves."] },
+      drink: { q: "顧客說：“The cooler is empty! I want a cold drink.” 哪個回答最好？", a: "Sorry about that! I’m bringing more beverages now.", d: ["Drinks are aimed at children only.", "Please wait in line for the ATM.", "We never sell beverages."] },
+      line: { q: "顧客說：“The line is too long! I’ve been waiting forever!” 哪個回答最好？", a: "Sorry for the wait. You can use the self-checkout over there.", d: ["Please cut in line.", "Waiting is good for you.", "The longer you wait, the less you pay."] },
+      atm: { q: "顧客說：“Is there an ATM here? I need some cash.” 哪個回答最好？", a: "Sorry, not yet. We’re setting one up very soon.", d: ["Cash is in my pocket.", "ATM means “All The Money.”", "Please pay with candy bars."] },
+      pay: { q: "顧客說：“Can I pay with Line Pay? I don’t have any cash.” 哪個回答最好？", a: "Sorry, we’ll offer mobile payment soon. A card is OK for now.", d: ["Mobile phones are not allowed.", "Please line up outside.", "You can pay with goodies."] },
+      seat: { q: "顧客說：“Is there anywhere I can sit and drink my coffee?” 哪個回答最好？", a: "Not yet, but we’ll set up bar-style seating by the window.", d: ["Please sit inside the cooler.", "Standing makes you buy less.", "We take advantage of you."] },
+      hungry: { q: "顧客說：“I’ve been sitting here for an hour, and I’m getting hungry.” 哪個回答最好？", a: "Would you like a microwave dinner? We can heat it up for you.", d: ["Please leave now.", "Hunger is a trap.", "Our ATM is out of food."] }
+    };
+
+    // ============================================================
+    // 1. 關卡設計（每完成一項任務 → 得點數、店內立刻出現 3D 設施）
+    // ============================================================
+    const LEVELS = [
+      { lv: 1, name: "開店佈置", en: "Store Setup · P1", story: "🏪 新店開張！店裡紙箱亂堆、冰箱空空，顧客一進門就找不到東西。先把門口、貨架和冷藏櫃弄好吧！",
+        tasks: [
+          { id: "door", icon: "🚪", title: "自動門 & 歡迎光臨", desc: "讓顧客一進門就聽到熟悉的「Welcome!」", cost: 0, codes: ["c:familiar", "c:invitingly", "s:hook"], need: 2 },
+          { id: "shelves", icon: "🗄️", title: "擺設貨架 & 分類招牌", desc: "清掉紙箱、排好貨架、掛分類標示，顧客不再「找不到商品」", cost: 100, codes: ["z:display", "c:goody", "s:main"], need: 2 },
+          { id: "cooler", icon: "🥤", title: "冷藏櫃飲料上架", desc: "把各式飲料 (beverages) 擺進冷藏櫃，客單價提升", cost: 80, codes: ["c:beverage", "z:customer", "c:purchase"], need: 2 }
+        ],
+        card: { title: "P1 情境導入 · The Hook", en: "You enter just to pick up one item. A few minutes later, you walk out with a whole bag full of drinks, snacks, and other goodies you never even thought of buying!", zh: "只想買一樣東西，卻提了一大袋出來——為什麼？接下來三關就是答案！", keys: ["familiar", "invitingly", "goody", "beverage", "display", "customer"] } },
+      { lv: 2, name: "商品上架", en: "Eye Level = Buy Level · P2", story: "👁️ 貨架有了，但東西隨便擺！依照課文「Eye level is buy level」，把最賺錢的商品放對位置。",
+        tasks: [
+          { id: "eyelevel", icon: "👁️", title: "黃金視線陳列 160cm", desc: "小遊戲：把高利潤＆熱門商品放到成人視線高度", cost: 150, mini: "shelf", codes: ["s:eye1", "c:profitable", "c:urge"], need: 2 },
+          { id: "kids", icon: "🧸", title: "兒童視線貨架 85cm", desc: "玩具放低處，好讓小朋友一定看得到（會出現小孩顧客！）", cost: 100, codes: ["c:aim", "s:kids", "c:similarly", "c:be likely to"], need: 3 },
+          { id: "pattern", icon: "📐", title: "店長進修：The more…, the easier…", desc: "掛上「Eye Level = Buy Level」標語，學會本課句型", cost: 0, codes: ["g:comp2", "c:visible", "c:strategy"], need: 2 }
+        ],
+        card: { title: "P2 策略一 · Eye level is buy level", en: "The more visible the products are, the easier it is for shoppers to notice and purchase them.", zh: "最賺錢、最熱門的商品放在成人視線高度；兒童商品放低處，好讓小朋友一定看得到。", keys: ["urge", "strategy", "visible", "purchase", "profitable", "similarly", "aim", "be likely to"] } },
+      { lv: 3, name: "結帳衝動加購", en: "Impulse Purchases · P3", story: "🍫 顧客排隊結帳時正無聊！在收銀台旁放小巧便宜的商品，再加上「買一送一」，讓他們順手拿！",
+        tasks: [
+          { id: "impulse", icon: "🍫", title: "收銀台加購架", desc: "巧克力棒、口香糖放在伸手可及處 (within quick reach)", cost: 150, codes: ["c:impulse", "c:cash register", "s:imp1", "c:within reach"], need: 3 },
+          { id: "promo", icon: "🏷️", title: "促銷活動：買一送一", desc: "設置 BUY 1 GET 1 FREE 立牌，讓小 extras 更有吸引力", cost: 80, codes: ["s:promo", "c:offer", "c:eye-catching"], need: 2 },
+          { id: "selfcheck", icon: "🧾", title: "自助結帳機", desc: "解決「排隊太長」的抱怨，結帳更快", cost: 160, codes: ["c:line up", "s:imp2", "c:customer", "c:display"], need: 3 }
+        ],
+        card: { title: "P3 策略二 · Impulse purchases", en: "Small, cheap items are displayed near cash registers and are thus easily noticed and within quick reach.", zh: "小巧便宜的商品擺在收銀台旁伸手可及，加上「買一送一」，排隊時就順手拿了。", keys: ["eye-catching", "impulse", "display", "cash register", "within reach", "offer", "customer", "line up"] } },
+      { lv: 4, name: "便利服務升級", en: "Customer Services", story: "🚨 奧客越來越多！有人要領錢、有人沒帶現金、有人想吃熱食。把顧客的「不方便」變成你的優勢 (advantage)！",
+        tasks: [
+          { id: "atm", icon: "🏧", title: "24HR ATM 提款機", desc: "領錢順便消費，消除「沒有 ATM」的抱怨", cost: 200, codes: ["cs:atm", "c:advantage", "v:customer"], need: 2 },
+          { id: "mobilepay", icon: "📱", title: "開通行動支付", desc: "Line Pay / Apple Pay，結帳速度加快", cost: 160, codes: ["cs:pay", "z:purchase", "v:offer"], need: 2 },
+          { id: "teaegg", icon: "🥚", title: "熟食區：茶葉蛋鍋", desc: "香氣四溢的茶葉蛋，又多一筆加購", cost: 120, codes: ["cs:food", "c:urge", "z:impulse"], need: 2 }
+        ],
+        card: { title: "延伸 · Convenience = Advantage", en: "A convenience store meets customers’ needs: cash, mobile payment, and hot food — all in one place.", zh: "ATM、行動支付、熟食——顧客的「不方便」，就是你的商機（advantage）。", keys: ["advantage", "customer", "purchase", "urge"] } },
+      { lv: 5, name: "待越久買越多", en: "Stay Longer, Spend More · P4", story: "🪑 研究顯示：The longer people stay inside, the more products they buy. 設置座位、Wi-Fi 和晚餐，讓顧客捨不得走！",
+        tasks: [
+          { id: "seating", icon: "🪑", title: "窗邊吧台座位", desc: "set up bar-style seating，顧客會坐下來", cost: 220, codes: ["c:set up", "s:stay2", "cs:seat", "g:comp1"], need: 3 },
+          { id: "wifi", icon: "📶", title: "免費 Wi-Fi & 充電", desc: "take advantage of 停留時間，坐得更久", cost: 120, codes: ["c:take advantage of", "s:stay1", "z:advantage"], need: 2 },
+          { id: "dinner", icon: "🍝", title: "微波晚餐 & 水果盒", desc: "start off with 飲料 → eventually 買晚餐！", cost: 180, codes: ["c:start off", "c:eventually", "s:stay3", "cs:hungry"], need: 3 }
+        ],
+        card: { title: "P4 策略三 · Stay longer, spend more", en: "The longer people stay inside, the more products they buy.", zh: "設置吧台座位，顧客一開始只買飲料，坐久了肚子餓，最後買了微波晚餐和水果盒。", keys: ["take advantage of", "set up", "start off", "beverage", "eventually", "advantage"] } },
+      { lv: 6, name: "聰明消費者", en: "Be Aware · P5", story: "🛡️ 你已經是超商行銷高手！最後一關換個角度：身為消費者，你看得穿這些陷阱嗎？通過終極考核成為傳奇店長！",
+        tasks: [
+          { id: "aware", icon: "🛡️", title: "看穿三大陷阱", desc: "在門口放「購物清單」看板，提醒顧客理性消費", cost: 0, codes: ["c:trap", "c:aware", "c:clever", "s:aware"], need: 3 },
+          { id: "final", icon: "👑", title: "終極店長考核 (5 題)", desc: "混合單字、片語、策略，答對 4 題即成為傳奇店長", cost: 0, final: true, need: 4 }
+        ],
+        card: { title: "P5 結論 · Be aware!", en: "Try to be more aware of the clever strategies convenience stores use to get deeper into your pocket.", zh: "看穿「視線陳列、衝動加購、久留座位」三大陷阱，下次進超商前先列購物清單，當個聰明消費者！", keys: ["trap", "aware", "clever"] } }
+    ];
+    const ALL_TASKS = {};
+    LEVELS.forEach((L, i) => L.tasks.forEach(t => { t.levelIdx = i; ALL_TASKS[t.id] = t; }));
+
+    const COMPLAINTS = {
+      lost: { icon: "😫", who: "趕時間的媽媽", msg: "商品擺得好亂，完全找不到！", fix: "Lv1「擺設貨架 & 分類招牌」", cs: "lost" },
+      nofood: { icon: "😡", who: "飢餓的上班族", msg: "架上食物都空了！要我吃空氣嗎？", fix: "按下方「🍱 補貨」", cs: "food", restock: "food" },
+      nodrink: { icon: "🥵", who: "口渴的學生", msg: "冰箱裡一瓶飲料都沒有！", fix: "按下方「🥤 補貨」", cs: "drink", restock: "drink" },
+      line: { icon: "😤", who: "排隊的阿伯", msg: "隊伍也太長了吧！等好久！", fix: "Lv3「自助結帳機」", cs: "line" },
+      noatm: { icon: "💸", who: "急著領錢的大叔", msg: "連 ATM 都沒有？還要我跑去對面領錢！", fix: "Lv4「24HR ATM」", cs: "atm" },
+      nopay: { icon: "📵", who: "沒帶錢包的大學生", msg: "不能用 Line Pay？現在誰還帶現金啊！", fix: "Lv4「開通行動支付」", cs: "pay" },
+      noseat: { icon: "😒", who: "想內用的高中生", msg: "買了咖啡卻沒地方坐，只好走了！", fix: "Lv5「窗邊吧台座位」", cs: "seat" },
+      hungry: { icon: "🤤", who: "坐很久的上班族", msg: "坐好久肚子好餓，有沒有晚餐可以買？", fix: "Lv5「微波晚餐 & 水果盒」", cs: "hungry" }
+    };
+
+    // ============================================================
+    // 2. 遊戲狀態
+    // ============================================================
+    const G = {};
+    function resetState() {
+      Object.assign(G, { started: false, ended: false, paused: false, speed: 1, money: 150, stars: 0, rating: 3.5, served: 0, earned: 0,
+        level: 0, done: {}, food: 80, drink: 80, logs: [], spawnT: 1.5, angry: 0, lastChime: 0, lastCoin: 0, cards: [], name: G.name || "" });
+    }
+    resetState();
+    const D = id => !!G.done[id];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const $ = id => document.getElementById(id);
+
+    // ============================================================
+    // 3. 音效（沿用課文 app 的音效開關）
+    // ============================================================
+    function sfx(type) {
+      try {
+        if (typeof soundEnabled !== "undefined" && !soundEnabled) return;
+        const ctx = getAudioCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const tone = (f, t0, dur, wave = "sine", vol = 0.1) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = wave; o.frequency.setValueAtTime(f, now + t0);
+          g.gain.setValueAtTime(0.0001, now + t0); g.gain.exponentialRampToValueAtTime(vol, now + t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + t0 + dur);
+          o.connect(g); g.connect(ctx.destination); o.start(now + t0); o.stop(now + t0 + dur + 0.02);
+        };
+        if (type === "coin") { tone(1318, 0, 0.09, "square", 0.04); tone(1760, 0.07, 0.18, "square", 0.04); }
+        else if (type === "buzz") { tone(160, 0, 0.25, "sawtooth", 0.06); tone(120, 0.12, 0.25, "sawtooth", 0.05); }
+        else if (type === "ok") { tone(784, 0, 0.12, "triangle", 0.12); tone(1046, 0.1, 0.2, "triangle", 0.12); }
+        else if (type === "level") { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.12)); }
+        else if (type === "build") { tone(392, 0, 0.12, "triangle", 0.1); tone(587, 0.1, 0.22, "triangle", 0.1); }
+      } catch (e) { /* 忽略音效錯誤 */ }
+    }
+
+    // ============================================================
+    // 4. Three.js 載入與 3D 場景
+    // ============================================================
+    let THREE = null, renderer, scene, camera, clock, wrap, labelsEl;
+    let inited = false, rafId = null, hudTimer = null, coolerInnerMat = null, focusReturnT = 0;
+    const objs = {}, anims = [], labels = [], customers = [], queue = [], floaters = [];
+    const seats = [{ z: -4.0, c: null }, { z: -2.7, c: null }, { z: -1.4, c: null }, { z: -0.1, c: null }];
+    const cam = { tx: -1.2, ty: 0.5, tz: 0.6, r: 23, th: 0, ph: 0.76, goal: null };
+    const PRESETS = {
+      overview: { tx: -1.2, ty: 0.5, tz: 0.6, r: 23, th: 0, ph: 0.76 },
+      top: { tx: 0, ty: 0, tz: 0, r: 23, th: 0, ph: 0.2 },
+      shelf: { tx: -3.5, ty: 1, tz: 0.4, r: 10, th: 0.35, ph: 0.95 },
+      checkout: { tx: 4.4, ty: 1, tz: 2.6, r: 9.5, th: -0.25, ph: 0.55 },
+      seat: { tx: 8.6, ty: 1, tz: -1.5, r: 10, th: -0.95, ph: 0.98 }
+    };
+    const FOCUS = {
+      door: { tx: -6.5, ty: 1.2, tz: 6, r: 9, th: 0.25, ph: 0.95 }, shelves: PRESETS.shelf, cooler: { tx: -2, ty: 1.2, tz: -5, r: 10, th: 0.1, ph: 0.9 },
+      eyelevel: { tx: -3.5, ty: 1.3, tz: 0.4, r: 8, th: 0.2, ph: 1.05 }, kids: { tx: -3.5, ty: 0.6, tz: 2.6, r: 8, th: 0.15, ph: 0.6 }, pattern: PRESETS.shelf,
+      impulse: { tx: 3.2, ty: 1, tz: 3, r: 8, th: -0.35, ph: 0.55 }, promo: { tx: 2.6, ty: 1.2, tz: 3.2, r: 8.5, th: -0.2, ph: 0.55 }, selfcheck: { tx: 8.3, ty: 1, tz: 5, r: 8, th: -0.45, ph: 0.95 },
+      atm: { tx: 8.8, ty: 1, tz: -5.6, r: 8, th: -0.55, ph: 0.95 }, mobilepay: { tx: 4, ty: 1.2, tz: 2.5, r: 7, th: -0.15, ph: 0.55 }, teaegg: { tx: 5.8, ty: 1.2, tz: 2.4, r: 7, th: -0.15, ph: 0.55 },
+      seating: PRESETS.seat, wifi: PRESETS.seat, dinner: { tx: 9, ty: 1, tz: 1.5, r: 8, th: -0.75, ph: 0.98 }, aware: { tx: -9, ty: 1, tz: 5, r: 8, th: 0.45, ph: 0.95 }, final: { tx: 0, ty: 2, tz: 6, r: 22, th: 0, ph: 1.15 }
+    };
+    const BUILD_MAP = { door: ["door"], shelves: ["shelves"], cooler: ["coolerDrinks"], eyelevel: ["eyeSpecial"], kids: ["lowSpecial"], pattern: ["pattern"], impulse: ["impulse"], promo: ["promo"], selfcheck: ["selfcheck"], atm: ["atm"], mobilepay: ["mobilepay"], teaegg: ["teaegg"], seating: ["seating"], wifi: ["wifi"], dinner: ["dinner"], aware: ["aware"], final: ["final"] };
+
+    function loadThree(cb) {
+      if (window.THREE && window.THREE.WebGLRenderer) { THREE = window.THREE; cb(); return; }
+      const urls = ["https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js", "https://unpkg.com/three@0.149.0/build/three.min.js"];
+      let i = 0;
+      const next = () => {
+        if (i >= urls.length) { $("t3Loading").textContent = "⚠️ 3D 引擎載入失敗，請確認網路連線後重新開啟。"; return; }
+        const s = document.createElement("script"); s.src = urls[i++];
+        s.onload = () => { THREE = window.THREE; cb(); }; s.onerror = next; document.head.appendChild(s);
+      };
+      next();
+    }
+
+    const matCache = {};
+    function M(color, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.78, metalness: 0.02 }, o || {})); }
+    function cm(c) { return matCache[c] || (matCache[c] = M(c)); }
+    function toMat(m) { return (typeof m === "string" || typeof m === "number") ? cm(m) : m; }
+    function box(w, h, d, mat, x, y, z, parent, cast = true) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toMat(mat)); m.position.set(x, y, z);
+      m.castShadow = cast; m.receiveShadow = true; (parent || scene).add(m); return m;
+    }
+    function cyl(rt, rb, h, mat, x, y, z, parent, seg = 18) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), toMat(mat)); m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m;
+    }
+    function sph(r, mat, x, y, z, parent) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), toMat(mat)); m.position.set(x, y, z);
+      m.castShadow = true; (parent || scene).add(m); return m;
+    }
+    function grp(name, parent) { const g = new THREE.Group(); (parent || scene).add(g); if (name) objs[name] = g; return g; }
+
+    function textTex(lines, o) {
+      const h = o.ch || 128, w = Math.min(1024, Math.round(h * o.aspect));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d");
+      x.fillStyle = o.bg || "#0f172a";
+      const r = o.radius != null ? o.radius : 18;
+      x.beginPath(); x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); x.fill();
+      if (o.border) { x.lineWidth = 8; x.strokeStyle = o.border; x.stroke(); }
+      const arr = Array.isArray(lines) ? lines : [lines];
+      x.fillStyle = o.fg || "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+      let fs = o.fs || Math.floor(h * 0.62 / arr.length);
+      x.font = `900 ${fs}px "Noto Sans TC","Inter",sans-serif`;
+      const maxW = Math.max(...arr.map(t => x.measureText(t).width));
+      if (maxW > w * 0.92) { fs = Math.floor(fs * (w * 0.92) / maxW); x.font = `900 ${fs}px "Noto Sans TC","Inter",sans-serif`; }
+      arr.forEach((t, i) => x.fillText(t, w / 2, h / 2 + (i - (arr.length - 1) / 2) * fs * 1.18));
+      const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding; return tex;
+    }
+    function sign(lines, w, h, o, x, y, z, parent, ry = 0) {
+      const tex = textTex(lines, Object.assign({ aspect: w / h }, o));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true }));
+      m.position.set(x, y, z); m.rotation.y = ry; (parent || scene).add(m); return m;
+    }
+    function floorTex() {
+      const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? "#efe9dd" : "#f6f2ea"; x.fillRect(i * 64, j * 64, 64, 64); }
+      x.strokeStyle = "#d6cdbd"; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, 256); x.stroke(); x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 3.5); t.encoding = THREE.sRGBEncoding; return t;
+    }
+
+    function buildScene() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x151b36);
+      scene.fog = new THREE.Fog(0x04060f, 36, 75);
+      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xc9b99a, 0.85));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+      const dir = new THREE.DirectionalLight(0xfff4e0, 0.78); dir.position.set(6, 16, 9); dir.castShadow = true;
+      dir.shadow.mapSize.set(1024, 1024); Object.assign(dir.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 1, far: 45 });
+      dir.shadow.bias = -0.0015; scene.add(dir);
+
+      // 戶外：夜色街道、人行道、路燈、樹
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ color: "#03050f" })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06; ground.receiveShadow = true; scene.add(ground);
+      box(28, 0.08, 5.5, "#4b5563", 0, -0.04, 9.9, null, false);
+      box(40, 0.02, 7, "#1e293b", 0, -0.04, 16, null, false);
+      for (let x = -18; x <= 18; x += 4) box(1.6, 0.03, 0.18, "#fde68a", x, -0.02, 16, null, false);
+      [-12.5, 0, 12.5].forEach(x => {
+        cyl(0.07, 0.09, 4.2, "#334155", x, 2.1, 12.2);
+        const bulb = sph(0.28, M("#fef3c7", { emissive: "#fde68a", emissiveIntensity: 1.2 }), x, 4.3, 12.2);
+        bulb.castShadow = false;
+      });
+      [-15, 15].forEach(x => { cyl(0.12, 0.15, 1.2, "#78350f", x, 0.6, 11); const t = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.6, 10), cm("#15803d")); t.position.set(x, 2.4, 11); t.castShadow = true; scene.add(t); });
+      // 停在門口的機車
+      const sc = grp(null); sc.position.set(3.5, 0, 9.6);
+      box(1.3, 0.35, 0.4, "#dc2626", 0, 0.45, 0, sc); box(0.5, 0.25, 0.42, "#1e293b", -0.25, 0.75, 0, sc);
+      [-0.5, 0.5].forEach(x => { const w = cyl(0.25, 0.25, 0.14, "#111827", x, 0.25, 0, sc); w.rotation.x = Math.PI / 2; });
+
+      // 地板與牆
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.1, 14), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: 0.6 }));
+      floor.position.set(0, -0.05, 0); floor.receiveShadow = true; scene.add(floor);
+      box(20.6, 3.6, 0.3, "#f3efe6", 0, 1.8, -7.15);
+      box(0.3, 3.6, 14, "#ece6da", -10.15, 1.8, 0);
+      box(0.3, 1.0, 14, "#ece6da", 10.15, 0.5, 0);
+      box(0.3, 0.6, 14, "#ece6da", 10.15, 3.3, 0);
+      const glass = new THREE.MeshStandardMaterial({ color: "#bae6fd", transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0.2 });
+      box(0.06, 2.0, 14, glass, 10.15, 2.0, 0, null, false);
+      for (let z = -6; z <= 6; z += 3) box(0.12, 2.0, 0.1, "#94a3b8", 10.15, 2.0, z, null, false);
+      // 正面玻璃 + 三色招牌
+      box(2.3, 0.4, 0.25, "#475569", -8.85, 0.2, 7.1); box(15.3, 0.4, 0.25, "#475569", 2.65, 0.2, 7.1);
+      box(2.3, 2.6, 0.06, glass, -8.85, 1.7, 7.1, null, false); box(15.3, 2.6, 0.06, glass, 2.65, 1.7, 7.1, null, false);
+      [-4.5, 0, 4.5].forEach(x => box(0.1, 2.6, 0.1, "#94a3b8", x, 1.7, 7.1, null, false));
+      box(20.6, 0.12, 0.38, "#f97316", 0, 3.06, 7.1); box(20.6, 0.12, 0.38, "#10b981", 0, 3.18, 7.1); box(20.6, 0.12, 0.38, "#dc2626", 0, 3.30, 7.1);
+      box(20.6, 0.75, 0.36, "#f8fafc", 0, 3.73, 7.1);
+      objs.storeSign = sign(["24HR 便利商店 · Lesson 8 Mart"], 9, 0.62, { bg: "#ffffff", fg: "#0f172a", radius: 6 }, 2, 3.73, 7.3);
+      sign(["OPEN 24HR"], 2.2, 0.55, { bg: "#065f46", fg: "#fef08a", radius: 8 }, -6.5, 3.73, 7.3);
+
+      // 自動門（顧客靠近會滑開）
+      box(2.6, 0.18, 0.2, "#334155", -6.5, 2.72, 7.1);
+      objs.doorL = box(1.2, 2.5, 0.07, glass, -7.1, 1.35, 7.05, null, false);
+      objs.doorR = box(1.2, 2.5, 0.07, glass, -5.9, 1.35, 7.15, null, false);
+      [objs.doorL, objs.doorR].forEach(d => { box(1.2, 0.08, 0.09, "#64748b", 0, 1.22, 0, d, false); box(1.2, 0.08, 0.09, "#64748b", 0, -1.22, 0, d, false); });
+      const door = grp("door");
+      sign(["歡迎光臨 Welcome!"], 2.4, 0.42, { bg: "#16a34a", fg: "#ffffff", radius: 10 }, -6.5, 2.42, 7.32, door);
+      objs.welcomeLamp = sph(0.13, M("#86efac", { emissive: "#22c55e", emissiveIntensity: 1.5 }), -6.5, 2.98, 7.3, door);
+      box(2.4, 0.03, 1.3, "#065f46", -6.5, 0.02, 6.1, door, false);
+      sign(["WELCOME"], 1.8, 0.4, { bg: "#065f46", fg: "#a7f3d0", radius: 4 }, -6.5, 0.045, 6.1, door).rotation.x = -Math.PI / 2;
+
+      // 冷藏飲料櫃
+      box(8.2, 2.7, 0.95, "#334155", -2, 1.35, -6.55);
+      coolerInnerMat = new THREE.MeshStandardMaterial({ color: "#0f172a", emissive: "#7dd3fc", emissiveIntensity: 0.08 });
+      box(7.8, 2.3, 0.05, coolerInnerMat, -2, 1.32, -6.06, null, false);
+      [0.62, 1.22, 1.82].forEach(y => box(7.8, 0.04, 0.5, "#94a3b8", -2, y, -6.3, null, false));
+      [-2.85, -0.95, 0.95, 2.85].forEach(dx => { box(1.88, 2.3, 0.04, glass, -2 + dx, 1.32, -5.99, null, false); box(0.05, 0.5, 0.06, "#e2e8f0", -2 + dx + 0.8, 1.3, -5.94, null, false); });
+      sign(["COLD DRINKS · 冷藏飲料"], 4.2, 0.45, { bg: "#0284c7", fg: "#ffffff", radius: 8 }, -2, 2.95, -6.0);
+      const drinks = grp("coolerDrinks");
+      const dcols = ["#ef4444", "#22c55e", "#f59e0b", "#3b82f6", "#f97316", "#ec4899", "#06b6d4", "#ffffff", "#a855f7", "#eab308"];
+      [0.64, 1.24, 1.84].forEach(y => { for (let x = -5.7; x <= 1.7; x += 0.27) { const b = cyl(0.075, 0.08, 0.36, pick(dcols), x, y + 0.2, -6.28, drinks, 10); b.castShadow = false; } });
+
+      // 開店前的雜亂紙箱
+      const messy = grp("messy");
+      for (let i = 0; i < 16; i++) {
+        const s = rand(0.45, 0.85);
+        const b = box(s, s * rand(0.6, 1), s, pick(["#c08457", "#a16207", "#b45309", "#d6a36b"]), rand(-6, -1), s * 0.4, rand(-2.2, 2.6), messy);
+        b.rotation.y = rand(0, Math.PI); if (i % 4 === 0) { b.position.y += 0.5; b.rotation.z = 0.3; }
+      }
+      sign(["📦 亂七八糟…"], 2.2, 0.5, { bg: "#7c2d12", fg: "#fff" }, -3.5, 2.2, 0.2, messy);
+
+      // 雙面貨架（三層：下層 85cm 兒童、中層、上層 160cm 黃金視線）
+      const shelves = grp("shelves");
+      const genEye = grp("genEye", shelves), genMid = grp("genMid", shelves), genLow = grp("genLow", shelves);
+      const eyeSp = grp("eyeSpecial", shelves), lowSp = grp("lowSpecial", shelves);
+      const TIERS = { low: 0.3, mid: 0.9, eye: 1.5 };
+      const muted = ["#94a3b8", "#cbd5e1", "#a8a29e", "#d6d3d1", "#9ca3af", "#e7e5e4"];
+      [-1.5, 1.8].forEach(z => {
+        box(5, 0.18, 0.9, "#cbd5e1", -3.5, 0.09, z, shelves);
+        box(5, 2.0, 0.08, "#94a3b8", -3.5, 1.0, z, shelves);
+        Object.values(TIERS).forEach(y => box(5, 0.05, 0.9, "#e2e8f0", -3.5, y, z, shelves, false));
+        [-6, -1].forEach(x => box(0.08, 2.05, 0.92, "#64748b", x, 1.02, z, shelves));
+        [-1, 1].forEach(s => {
+          for (let x = -5.75; x <= -1.25; x += 0.42) {
+            const hh = rand(0.2, 0.32);
+            box(0.3, hh, 0.24, pick(muted), x, TIERS.eye + hh / 2 + 0.03, z + s * 0.24, genEye, false);
+            const h2 = rand(0.2, 0.34);
+            box(0.32, h2, 0.26, pick(["#93c5fd", "#bfdbfe", "#e0f2fe", "#f1f5f9", "#bae6fd"]), x, TIERS.mid + h2 / 2 + 0.03, z + s * 0.24, genMid, false);
+            const h3 = rand(0.2, 0.3);
+            box(0.3, h3, 0.24, pick(muted), x, TIERS.low + h3 / 2 + 0.03, z + s * 0.24, genLow, false);
+            // 黃金視線特別商品：便當 + 泡麵杯
+            if (Math.round((x + 6) / 0.42) % 2 === 0) {
+              box(0.34, 0.1, 0.26, "#f97316", x, TIERS.eye + 0.08, z + s * 0.24, eyeSp, false);
+              box(0.34, 0.06, 0.26, "#fde68a", x, TIERS.eye + 0.16, z + s * 0.24, eyeSp, false);
+            } else {
+              cyl(0.13, 0.1, 0.24, "#dc2626", x, TIERS.eye + 0.15, z + s * 0.24, eyeSp, 12).castShadow = false;
+            }
+            // 兒童玩具
+            const k = Math.round((x + 6) / 0.42) % 3;
+            if (k === 0) sph(0.12, pick(["#f43f5e", "#a855f7", "#22c55e"]), x, TIERS.low + 0.15, z + s * 0.24, lowSp).castShadow = false;
+            else if (k === 1) { const cn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 10), cm(pick(["#f59e0b", "#06b6d4"]))); cn.position.set(x, TIERS.low + 0.18, z + s * 0.24); lowSp.add(cn); }
+            else { box(0.3, 0.12, 0.18, pick(["#3b82f6", "#ef4444"]), x, TIERS.low + 0.12, z + s * 0.24, lowSp, false); }
+          }
+          // 金色視線光帶 & 藍色兒童光帶
+          box(5, 0.06, 0.03, M("#fbbf24", { emissive: "#f59e0b", emissiveIntensity: 0.9 }), -3.5, TIERS.eye + 0.02, z + s * 0.46, eyeSp, false);
+          box(5, 0.06, 0.03, M("#7dd3fc", { emissive: "#0ea5e9", emissiveIntensity: 0.9 }), -3.5, TIERS.low + 0.02, z + s * 0.46, lowSp, false);
+        });
+      });
+      sign(["🍜 泡麵・便當・零食"], 3.4, 0.5, { bg: "#065f46", fg: "#fff", border: "#34d399" }, -3.5, 2.55, -1.5, shelves);
+      sign(["🧻 日用品・🧸 玩具"], 3.4, 0.5, { bg: "#1e3a8a", fg: "#fff", border: "#93c5fd" }, -3.5, 2.55, 1.8, shelves);
+      [-1.5, 1.8].forEach(z => { box(0.03, 0.5, 0.03, "#64748b", -4.8, 3.05, z, shelves, false); box(0.03, 0.5, 0.03, "#64748b", -2.2, 3.05, z, shelves, false); });
+      sign(["👁️ 160cm"], 0.9, 0.3, { bg: "#f59e0b", fg: "#0f172a" }, -0.82, 1.62, 2.3, eyeSp, Math.PI / 2);
+      sign(["🧒 85cm"], 0.9, 0.3, { bg: "#38bdf8", fg: "#0f172a" }, -0.82, 0.45, 2.3, lowSp, Math.PI / 2);
+
+      const pattern = grp("pattern");
+      sign(["👁️ Eye Level = Buy Level", "The more visible, the easier to buy!"], 4.6, 0.9, { bg: "#fef3c7", fg: "#92400e", border: "#f59e0b" }, -3.5, 3.15, 0.15, pattern);
+
+      // 結帳櫃檯（一開始就有）+ 店員
+      box(4, 1.0, 1.1, "#f1f5f9", 5, 0.5, 2.2);
+      box(4.15, 0.07, 1.2, "#64748b", 5, 1.03, 2.2);
+      box(4, 0.13, 0.02, "#f97316", 5, 0.72, 2.76, null, false); box(4, 0.13, 0.02, "#10b981", 5, 0.58, 2.76, null, false);
+      box(4, 2.2, 0.4, "#cbd5e1", 5, 1.1, 0.75);
+      for (let x = 3.3; x <= 6.7; x += 0.35) for (let y = 0.6; y <= 1.9; y += 0.45) box(0.26, 0.3, 0.12, pick(["#e2e8f0", "#fca5a5", "#fde68a", "#bfdbfe"]), x, y, 0.98, null, false);
+      box(0.55, 0.38, 0.38, "#0f172a", 4.2, 1.26, 2.05);
+      box(0.45, 0.28, 0.02, M("#0ea5e9", { emissive: "#38bdf8", emissiveIntensity: 0.8 }), 4.2, 1.3, 2.25, null, false);
+      box(0.55, 0.65, 0.48, "#78350f", 6.45, 1.38, 1.95);
+      sign(["CITY CAFE"], 0.7, 0.2, { bg: "#451a03", fg: "#fde68a" }, 6.45, 1.55, 2.2);
+      sign(["結帳櫃檯 · CHECKOUT"], 2.8, 0.42, { bg: "#991b1b", fg: "#fff", border: "#fca5a5" }, 5, 2.55, 0.97);
+      const staff = makePerson("#16a34a", false, true); staff.g.position.set(4.4, 0, 1.38); scene.add(staff.g); objs.staff = staff;
+
+      // 加購架
+      const imp = grp("impulse");
+      box(1.0, 1.0, 0.35, "#b91c1c", 3.0, 0.5, 2.97, imp);
+      for (let x = 2.62; x <= 3.4; x += 0.19) [0.62, 0.95].forEach(y => box(0.14, 0.18, 0.08, pick(["#78350f", "#16a34a", "#2563eb", "#facc15"]), x, y + 0.08, 3.16, imp, false));
+      sign(["🍫 伸手可及"], 1.0, 0.26, { bg: "#facc15", fg: "#991b1b" }, 3.0, 1.18, 3.15, imp);
+
+      const promo = grp("promo");
+      cyl(0.04, 0.06, 1.6, "#475569", 2.25, 0.8, 3.1, promo);
+      objs.promoSign = sign(["BUY 1 GET 1 FREE", "買一送一！"], 1.3, 0.75, { bg: "#facc15", fg: "#b91c1c", border: "#dc2626" }, 2.25, 1.85, 3.12, promo);
+
+      const kiosk = grp("selfcheck");
+      box(0.8, 1.0, 0.6, "#e2e8f0", 8.6, 0.5, 5.4, kiosk);
+      const scr = box(0.6, 0.45, 0.06, M("#0f172a", { emissive: "#22d3ee", emissiveIntensity: 0.6 }), 8.6, 1.25, 5.5, kiosk, false); scr.rotation.x = -0.4;
+      sign(["自助結帳 Self-checkout"], 1.5, 0.3, { bg: "#0e7490", fg: "#fff" }, 8.6, 1.75, 5.65, kiosk);
+
+      const atm = grp("atm");
+      box(1.0, 2.0, 0.8, "#059669", 8.9, 1.0, -6.4, atm);
+      box(0.6, 0.4, 0.04, M("#0f172a", { emissive: "#4ade80", emissiveIntensity: 0.7 }), 8.9, 1.35, -5.98, atm, false);
+      sign(["🏧 24HR ATM"], 1.0, 0.3, { bg: "#064e3b", fg: "#a7f3d0" }, 8.9, 1.82, -5.97, atm);
+
+      const pay = grp("mobilepay");
+      box(0.26, 0.32, 0.05, "#ffffff", 3.6, 1.24, 2.62, pay); box(0.18, 0.18, 0.01, "#0f172a", 3.6, 1.26, 2.65, pay, false);
+      sign(["📱 Line Pay · Apple Pay"], 1.5, 0.28, { bg: "#16a34a", fg: "#fff" }, 4.4, 1.72, 2.8, pay);
+
+      const tea = grp("teaegg");
+      cyl(0.3, 0.26, 0.32, "#3f2a1a", 5.6, 1.22, 2.4, tea);
+      for (let i = 0; i < 5; i++) sph(0.07, "#92400e", 5.6 + rand(-0.15, 0.15), 1.39, 2.4 + rand(-0.15, 0.15), tea).castShadow = false;
+      objs.steam = [];
+      for (let i = 0; i < 3; i++) { const s = sph(0.08, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5 }), 5.6, 1.5, 2.4, tea); s.castShadow = false; s.userData.ph = i / 3; objs.steam.push(s); }
+      sign(["🥚 茶葉蛋 $13"], 0.9, 0.24, { bg: "#b91c1c", fg: "#fef08a" }, 5.6, 1.95, 2.45, tea);
+
+      const seating = grp("seating");
+      box(0.7, 0.08, 5.6, "#b45309", 9.55, 1.1, -1.75, seating);
+      [-4.2, -1.75, 0.7].forEach(z => box(0.1, 1.05, 0.1, "#1e293b", 9.6, 0.53, z, seating));
+      seats.forEach(s => { cyl(0.24, 0.24, 0.07, "#0f766e", 8.75, 0.78, s.z, seating); cyl(0.04, 0.04, 0.75, "#94a3b8", 8.75, 0.38, s.z, seating, 8); cyl(0.2, 0.2, 0.03, "#475569", 8.75, 0.02, s.z, seating); });
+      sign(["🪟 休憩內用區"], 1.8, 0.4, { bg: "#0f766e", fg: "#fff", border: "#5eead4" }, 8.9, 2.55, -1.75, seating, -Math.PI / 2);
+
+      const wifi = grp("wifi");
+      sign(["📶 FREE Wi-Fi ⚡ 充電"], 2.2, 0.45, { bg: "#0ea5e9", fg: "#fff" }, 9.6, 3.15, -1.75, wifi, -Math.PI / 2);
+      seats.forEach(s => box(0.12, 0.08, 0.16, "#f8fafc", 9.75, 1.18, s.z, wifi, false));
+
+      const dinner = grp("dinner");
+      box(0.9, 1.4, 0.6, "#e2e8f0", 9.3, 0.7, 2.6, dinner);
+      box(0.8, 1.2, 0.03, M("#0f172a", { emissive: "#bae6fd", emissiveIntensity: 0.35 }), 9.3, 0.72, 2.92, dinner, false);
+      [0.35, 0.75, 1.1].forEach(y => { for (let x = 9.0; x <= 9.6; x += 0.2) box(0.16, 0.12, 0.2, pick(["#f97316", "#22c55e", "#ef4444", "#fde047"]), x, y, 2.75, dinner, false); });
+      box(0.5, 0.3, 0.35, "#334155", 9.5, 1.29, 1.2, dinner);
+      sign(["🍝 微波晚餐・🍎 水果盒"], 1.7, 0.3, { bg: "#ea580c", fg: "#fff" }, 9.3, 1.65, 2.95, dinner);
+
+      const aware = grp("aware");
+      cyl(0.04, 0.05, 1.3, "#475569", -9.2, 0.65, 5.0, aware);
+      sign(["🛡️ Shopping List", "購物清單先寫好！"], 1.4, 0.8, { bg: "#ffffff", fg: "#0f172a", border: "#f59e0b" }, -9.2, 1.6, 5.02, aware, 0.5);
+
+      const fin = grp("final");
+      sign(["👑 傳奇超商 ★★★★★"], 5.2, 0.8, { bg: "#facc15", fg: "#7c2d12", border: "#b45309" }, 2, 4.55, 7.2, fin);
+
+      applyBuilds();
+    }
+
+    function applyBuilds() {
+      if (!scene) return;
+      for (const id in BUILD_MAP) BUILD_MAP[id].forEach(n => { if (objs[n]) objs[n].visible = D(id); });
+      objs.messy.visible = !D("shelves");
+      objs.genEye.visible = !D("eyelevel");
+      objs.genLow.visible = !D("kids");
+      coolerInnerMat.emissiveIntensity = D("cooler") ? 0.6 : 0.08;
+      const nm = (G.name || "").trim();
+      if (objs.storeSign) {
+        objs.storeSign.material.map.dispose();
+        objs.storeSign.material.map = textTex([nm ? `24HR ${nm}的超商 · Lesson 8 Mart` : "24HR 便利商店 · Lesson 8 Mart"], { aspect: 9 / 0.62, bg: "#ffffff", fg: "#0f172a", radius: 6 });
+        objs.storeSign.material.needsUpdate = true;
+      }
+    }
+    function pop(obj) { if (!obj) return; obj.scale.set(0.01, 0.01, 0.01); anims.push({ obj, t: 0, dur: 0.7 }); }
+    function buildFx(id) {
+      applyBuilds();
+      (BUILD_MAP[id] || []).forEach(n => pop(objs[n]));
+      if (FOCUS[id]) { setCamGoal(FOCUS[id]); focusReturnT = 4.5; }
+      sfx("build");
+    }
+
+    // ============================================================
+    // 5. 人物模型（顧客、小孩、店員）
+    // ============================================================
+    const PG = {};
+    function makePerson(shirt, kid, staff) {
+      if (!PG.leg) {
+        PG.leg = new THREE.BoxGeometry(0.16, 0.7, 0.18); PG.leg.translate(0, -0.35, 0);
+        PG.arm = new THREE.BoxGeometry(0.11, 0.55, 0.13); PG.arm.translate(0, -0.27, 0);
+        PG.body = new THREE.CylinderGeometry(0.24, 0.28, 0.74, 14); PG.head = new THREE.SphereGeometry(0.22, 18, 14);
+        PG.hair = new THREE.SphereGeometry(0.235, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5); PG.eye = new THREE.SphereGeometry(0.03, 8, 6);
+        PG.basket = new THREE.BoxGeometry(0.3, 0.2, 0.22); PG.cap = new THREE.CylinderGeometry(0.24, 0.24, 0.08, 16);
+      }
+      const g = new THREE.Group();
+      const pants = cm(staff ? "#1e293b" : pick(["#1e3a8a", "#334155", "#3f3f46", "#7c2d12", "#0f172a"]));
+      const skin = cm(pick(["#f3cfae", "#e8b98f", "#f6d7bd"])), shirtM = cm(shirt);
+      const mk = (geo, mat, x, y, z, p) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; (p || g).add(m); return m; };
+      const legL = mk(PG.leg, pants, -0.1, 0.7, 0), legR = mk(PG.leg, pants, 0.1, 0.7, 0);
+      mk(PG.body, shirtM, 0, 1.06, 0);
+      const armL = mk(PG.arm, shirtM, -0.31, 1.38, 0), armR = mk(PG.arm, shirtM, 0.31, 1.38, 0);
+      mk(PG.head, skin, 0, 1.64, 0);
+      mk(PG.hair, cm(pick(["#1c1917", "#3f2a1a", "#0f172a", "#57534e"])), 0, 1.67, -0.01);
+      mk(PG.eye, cm("#0f172a"), -0.08, 1.66, 0.2); mk(PG.eye, cm("#0f172a"), 0.08, 1.66, 0.2);
+      if (staff) mk(PG.cap, cm("#f97316"), 0, 1.86, 0);
+      else if (!kid) { const b = mk(PG.basket, cm("#f97316"), 0, -0.55, 0.08, armR); b.castShadow = false; }
+      if (kid) g.scale.setScalar(0.66);
+      return { g, legL, legR, armL, armR };
+    }
+
+    // ============================================================
+    // 6. 顧客 AI（走位 → 逛貨架 → 冷藏櫃 → ATM → 排隊結帳 → 座位 → 離開）
+    // ============================================================
+    let cid = 0;
+    const go = (x, z) => ({ t: "go", x, z });
+    const wait = (d, face) => ({ t: "wait", d, face });
+    const fn = f => ({ t: "fn", f });
+    const SHIRTS = ["#ef4444", "#3b82f6", "#a855f7", "#f59e0b", "#ec4899", "#14b8a6", "#64748b", "#84cc16", "#f97316", "#e11d48"];
+
+    function spawnCustomer() {
+      const kid = D("kids") && Math.random() < 0.3;
+      const p = makePerson(pick(SHIRTS), kid, false);
+      const c = Object.assign(p, { id: ++cid, kid, speed: kid ? 3.0 : rand(2.5, 3.0), steps: [], si: 0, angry: null, angryT: 0, walkPh: rand(0, 6), moving: false,
+        inQueue: false, serveT: 0, payChecked: false, wantATM: !kid && Math.random() < 0.38, usedATM: false, seat: null, complained: {} });
+      c.g.position.set(-6.5 + rand(-0.4, 0.4), 0, 12.5); scene.add(c.g);
+      c.bubble = mkLabel("t3-lbl t3-bub", () => tmpV.set(c.g.position.x, c.g.position.y + (kid ? 1.45 : 2.18), c.g.position.z));
+      c.bubble.el.style.display = "none"; c.bubbleT = 0;
+      const S = c.steps;
+      S.push(go(-6.5, 9.2), go(-6.5, 5.8), fn(enterStore));
+      const bx = rand(-5.4, -1.6);
+      if (kid) S.push(go(-7.3, 3.0), go(bx, 2.95), wait(2.4, Math.PI), fn(kidShop), go(0, 2.95));
+      else S.push(go(-7.3, 0.15), go(bx, 0.15), wait(2.0, Math.random() < 0.5 ? 0 : Math.PI), fn(shelfShop), go(0, 0.15));
+      let back = false;
+      if (Math.random() < (kid ? 0.35 : 0.78)) {
+        const cx = rand(-5.4, 1.4);
+        S.push(go(0, -3.6), go(cx, -5.4), wait(1.6, Math.PI), fn(coolerShop), go(cx, -4.0));
+        back = true;
+      }
+      if (c.wantATM && D("atm")) { S.push(go(8.2, -5.25), wait(2.0, Math.PI), fn(atmUse)); back = true; }
+      if (back) S.push(go(1.6, -3.6)); else S.push(go(1.6, kid ? 2.95 : 0.15));
+      S.push(go(1.6, 4.4), { t: "queue" }, fn(afterPay));
+      customers.push(c);
+    }
+    const tmpV = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } };
+
+    function say(c, text, dur = 2.6) { if (!c.bubble) return; c.bubble.el.textContent = text; c.bubble.el.style.display = "block"; c.bubbleT = dur; }
+    function enterStore(c) {
+      if (D("door")) { const now = performance.now(); if (now - G.lastChime > 3500 && typeof playDoorChime === "function") { playDoorChime(); G.lastChime = now; } say(c, "🔔 Welcome!"); }
+      else say(c, "🚶 這家店好暗…");
+    }
+    function shelfShop(c) {
+      if (!D("shelves")) { if (Math.random() < 0.6) complain(c, "lost"); else say(c, "😵 找不到東西…"); return; }
+      if (G.food <= 0) { complain(c, "nofood"); return; }
+      G.food = Math.max(0, G.food - 7); c.boughtFood = true;
+      if (G.food < 22 && Math.random() < 0.3) { complain(c, "nofood"); return; }
+      say(c, D("eyelevel") ? pick(["😍 視線高度的便當！", "👁️ 一抬頭就看到了！", "🍜 拿一碗泡麵"]) : pick(["🛒 拿點零食", "🤔 買什麼好呢…"]));
+    }
+    function kidShop(c) { G.food = Math.max(0, G.food - 3); say(c, pick(["🧸 我要這個！", "🦖 媽媽買給我！", "🥚 驚喜蛋！"])); }
+    function coolerShop(c) {
+      if (!D("cooler")) { say(c, "🧊 冰箱空空…"); return; }
+      if (G.drink <= 0) { complain(c, "nodrink"); return; }
+      G.drink = Math.max(0, G.drink - 6); c.boughtDrink = true; say(c, pick(["🥤 冰涼！", "🧋 來杯奶茶", "🥛 鮮乳一瓶"]));
+    }
+    function atmUse(c) { c.usedATM = true; say(c, "🏧 領錢順便買！"); }
+
+    function serviceTime() { let t = 2.6; if (D("mobilepay")) t = 1.5; if (D("selfcheck")) t *= 0.6; return t; }
+    function slotPos(i) { return { x: 4.3 - i * 0.85, z: i === 0 ? 3.4 : 3.6 }; }
+    function saleAmount(c) {
+      let s = 25;
+      if (D("shelves") && c.boughtFood) s += 15; if (D("cooler") && c.boughtDrink) s += 12;
+      if (D("eyelevel") && c.boughtFood) s += 20; if (c.kid && D("kids")) s += 22;
+      if (D("impulse")) s += 12; if (D("promo")) s += 8; if (D("teaegg")) s += 8;
+      if (D("mobilepay")) s += 6; if (c.usedATM) s += 15;
+      return s;
+    }
+    function earn(amount, x, y, z, txt) {
+      G.money += amount; G.earned += amount;
+      floater(txt || `+$${amount}`, x, y, z);
+      const now = performance.now(); if (now - G.lastCoin > 300) { sfx("coin"); G.lastCoin = now; }
+    }
+    function pay(c) {
+      const amt = saleAmount(c);
+      earn(amt, 4.2, 2.0, 2.4);
+      G.served++; G.rating = Math.min(5, G.rating + 0.03);
+      if (D("impulse") && Math.random() < 0.6) say(c, D("promo") ? "🍫 買一送一，順手拿！" : "🍫 排隊順手拿一條！");
+      else say(c, "😊 Thank you!");
+      if (Math.random() < 0.25) addLog(`🛒 顧客消費 $${amt}${D("impulse") ? "（含衝動加購）" : ""}`, "good");
+    }
+    function checkPayComplaint(c) {
+      if (G.level < 3) return false;
+      if (c.wantATM && !D("atm") && Math.random() < 0.7) return complain(c, "noatm");
+      if (!D("mobilepay") && Math.random() < 0.22) return complain(c, "nopay");
+      return false;
+    }
+    function exitSteps(x, z) {
+      let s;
+      if (x > 8) s = [go(7.9, z), go(7.7, 4.7)];
+      else if (z < -2.5) s = [go(x, -3.6), go(-7.3, -3.6), go(-7.3, 3.5)];
+      else if (z < 1.25 && x < 1) s = [go(-7.3, z), go(-7.3, 3.5)];
+      else s = [go(x, 4.7)];
+      return s.concat([go(-6.5, 5.8), go(-6.5, 9.2), go(-6.5 + rand(-0.4, 0.4), 12.5), { t: "remove" }]);
+    }
+    function afterPay(c) {
+      const p = c.g.position;
+      if (D("seating")) {
+        const free = seats.find(s => !s.c);
+        if (free && Math.random() < (D("wifi") ? 0.8 : 0.55)) {
+          free.c = c; c.seat = free;
+          return [go(7.7, 3.7), go(7.9, free.z), go(8.6, free.z), { t: "sit", d: D("wifi") ? 14 : 7 }, go(7.9, free.z)].concat(exitSteps(7.9, free.z).slice(1));
+        }
+      } else if (G.level >= 4 && !c.kid && Math.random() < 0.3) {
+        const st = exitSteps(p.x, p.z); return [fn(cc => complain(cc, "noseat"))].concat(st);
+      }
+      return exitSteps(p.x, p.z);
+    }
+
+    function complain(c, type) {
+      if (G.angry >= 2 || c.leaving) { G.rating = Math.max(1, G.rating - 0.06); say(c, "😒 唉…算了"); return false; }
+      const cp = COMPLAINTS[type];
+      c.angry = type; c.angryT = 28; G.angry++; c.complained[type] = true;
+      c.bubble.el.style.display = "none";
+      c.angryLbl = mkLabel("t3-lbl t3-angry", () => tmpV.set(c.g.position.x, c.g.position.y + (c.kid ? 1.5 : 2.25), c.g.position.z));
+      c.angryLbl.el.innerHTML = `${cp.icon} ${esc(cp.msg)}<small>👆 點我用英文安撫顧客</small>`;
+      c.angryLbl.el.onclick = () => resolveComplaint(c);
+      addLog(`🚨 奧客抗議：${cp.who}「${cp.msg}」`, "bad");
+      sfx("buzz"); renderAlerts();
+      return true;
+    }
+    function calm(c) {
+      if (!c.angry) return;
+      c.angry = null; G.angry = Math.max(0, G.angry - 1);
+      if (c.angryLbl) { removeLabel(c.angryLbl); c.angryLbl = null; }
+      renderAlerts();
+    }
+    function angryLeave(c, wrong) {
+      const cp = COMPLAINTS[c.angry];
+      calm(c);
+      G.rating = Math.max(1, G.rating - (wrong ? 0.2 : 0.28));
+      addLog(`😠 ${cp ? cp.who : "顧客"}氣得離開了…好評下降！`, "bad");
+      leaveNow(c);
+      say(c, "😠 再也不來了！", 3);
+    }
+    function leaveNow(c) {
+      const qi = queue.indexOf(c); if (qi >= 0) queue.splice(qi, 1); c.inQueue = false;
+      if (c.seat) { c.seat.c = null; c.seat = null; c.g.position.y = 0; }
+      const p = c.g.position; c.steps = exitSteps(p.x, p.z); c.si = 0; c.leaving = true;
+    }
+    function removeCustomer(c) {
+      scene.remove(c.g);
+      if (c.bubble) removeLabel(c.bubble); if (c.angryLbl) removeLabel(c.angryLbl);
+      if (c.angry) { G.angry = Math.max(0, G.angry - 1); c.angry = null; }
+      const qi = queue.indexOf(c); if (qi >= 0) queue.splice(qi, 1);
+      if (c.seat) c.seat.c = null;
+      const i = customers.indexOf(c); if (i >= 0) customers.splice(i, 1);
+      renderAlerts();
+    }
+    function moveTo(c, x, z, dt) {
+      const p = c.g.position, dx = x - p.x, dz = z - p.z, dist = Math.hypot(dx, dz);
+      if (dist < 0.04) return true;
+      const step = c.speed * dt; c.moving = true;
+      c.g.rotation.y = Math.atan2(dx, dz);
+      if (step >= dist) { p.x = x; p.z = z; return true; }
+      p.x += dx / dist * step; p.z += dz / dist * step; return false;
+    }
+    function updateCustomer(c, dt) {
+      c.moving = false;
+      if (c.bubbleT > 0) { c.bubbleT -= dt; if (c.bubbleT <= 0) c.bubble.el.style.display = "none"; }
+      if (c.angry) { c.angryT -= dt; if (c.angryT <= 0) angryLeave(c, false); return; }
+      const s = c.steps[c.si];
+      if (!s) { removeCustomer(c); return; }
+      if (s.t === "go") { if (moveTo(c, s.x, s.z, dt)) c.si++; }
+      else if (s.t === "wait") { if (s.left == null) s.left = s.d; if (s.face != null) c.g.rotation.y = s.face; s.left -= dt; if (s.left <= 0) c.si++; }
+      else if (s.t === "fn") { c.si++; const extra = s.f(c); if (Array.isArray(extra)) c.steps.splice(c.si, 0, ...extra); }
+      else if (s.t === "queue") {
+        if (!c.inQueue) {
+          queue.push(c); c.inQueue = true; c.serveT = 0;
+          if (queue.length >= 4 && !D("selfcheck") && G.level >= 2 && Math.random() < 0.5) { if (complain(c, "line")) return; }
+        }
+        const idx = queue.indexOf(c), sp = slotPos(idx);
+        const arrived = moveTo(c, sp.x, sp.z, dt);
+        if (arrived) c.g.rotation.y = idx === 0 ? Math.PI : Math.PI / 2;
+        if (idx === 0 && arrived) {
+          if (!c.payChecked) { c.payChecked = true; if (checkPayComplaint(c)) return; }
+          c.serveT += dt;
+          if (c.serveT >= serviceTime()) { queue.shift(); c.inQueue = false; c.si++; pay(c); }
+        }
+      }
+      else if (s.t === "sit") {
+        if (s.left == null) { s.left = s.d; s.half = false; c.g.position.set(8.72, 0.42, c.seat ? c.seat.z : c.g.position.z); c.g.rotation.y = Math.PI / 2; say(c, D("wifi") ? "📶 滑手機吹冷氣～" : "☕ 坐一下"); }
+        c.g.rotation.y = Math.PI / 2;
+        s.left -= dt;
+        if (!s.half && s.left < s.d / 2) {
+          s.half = true;
+          if (D("dinner")) { earn(35, c.g.position.x, 2.2, c.g.position.z, "🍝 坐久餓了加買晚餐 +$35"); G.served++; say(c, "🍝 肚子餓，買晚餐！"); }
+          else if (G.level >= 4 && Math.random() < 0.45) { if (complain(c, "hungry")) return; }
+        }
+        if (s.left <= 0) { c.g.position.y = 0; if (c.seat) { c.seat.c = null; c.seat = null; } c.si++; }
+      }
+      else if (s.t === "remove") { removeCustomer(c); }
+    }
+    function animatePerson(p, dt, moving) {
+      if (moving) { p.walkPh += dt * 9; const a = Math.sin(p.walkPh) * 0.55; p.legL.rotation.x = a; p.legR.rotation.x = -a; p.armL.rotation.x = -a * 0.7; p.armR.rotation.x = a * 0.4; }
+      else { p.legL.rotation.x *= 0.8; p.legR.rotation.x *= 0.8; p.armL.rotation.x *= 0.8; p.armR.rotation.x *= 0.8; }
+    }
+
+    // ============================================================
+    // 7. 3D 標籤（對話泡泡、奧客警示、飄字）
+    // ============================================================
+    function mkLabel(cls, getPos) { const el = document.createElement("div"); el.className = cls; labelsEl.appendChild(el); const L = { el, getPos }; labels.push(L); return L; }
+    function removeLabel(L) { const i = labels.indexOf(L); if (i >= 0) labels.splice(i, 1); L.el.remove(); }
+    function floater(text, x, y, z) {
+      const pos = { x, y, z };
+      const L = mkLabel("t3-lbl t3-money", () => pos); L.el.textContent = text;
+      floaters.push({ L, pos, t: 0 });
+    }
+    let projV = null;
+    function updateLabels() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      labels.forEach(L => {
+        if (L.el.style.display === "none") return;
+        const p = L.getPos(); projV.set(p.x, p.y, p.z).project(camera);
+        if (projV.z > 1) { L.el.style.visibility = "hidden"; return; }
+        L.el.style.visibility = "visible";
+        L.el.style.transform = `translate(${((projV.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-projV.y * 0.5 + 0.5) * h).toFixed(1)}px) translate(-50%, -100%)`;
+      });
+    }
+
+    // ============================================================
+    // 8. 攝影機（拖曳旋轉、滾輪/雙指縮放、預設視角）
+    // ============================================================
+    function wrapAngle(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    function setCamGoal(p) {
+      const g = Object.assign({}, p);
+      if (g.th != null) g.th = cam.th + wrapAngle(g.th - cam.th);
+      if (wrap && wrap.clientWidth < wrap.clientHeight) g.r = (g.r || cam.r) * 1.45;
+      cam.goal = g;
+    }
+    function updateCamera(dt) {
+      if (cam.goal) { const k = 1 - Math.pow(0.03, dt); ["tx", "ty", "tz", "r", "th", "ph"].forEach(key => { if (cam.goal[key] != null) cam[key] += (cam.goal[key] - cam[key]) * k; }); }
+      const sp = Math.sin(cam.ph);
+      camera.position.set(cam.tx + cam.r * sp * Math.sin(cam.th), cam.ty + cam.r * Math.cos(cam.ph), cam.tz + cam.r * sp * Math.cos(cam.th));
+      camera.lookAt(cam.tx, cam.ty, cam.tz);
+    }
+    function setupControls(el) {
+      const ptrs = new Map(); let lastPinch = 0;
+      el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cam.goal = null; focusReturnT = 0; el.style.cursor = "grabbing"; });
+      el.addEventListener("pointermove", e => {
+        if (!ptrs.has(e.pointerId)) return;
+        const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+        if (ptrs.size === 1) { cam.th -= dx * 0.006; cam.ph = clamp(cam.ph - dy * 0.005, 0.15, 1.38); }
+        else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (lastPinch) cam.r = clamp(cam.r * lastPinch / d, 5, 36); lastPinch = d; }
+      });
+      const up = e => { ptrs.delete(e.pointerId); lastPinch = 0; el.style.cursor = "grab"; };
+      el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+      el.addEventListener("wheel", e => { e.preventDefault(); cam.goal = null; cam.r = clamp(cam.r * (1 + e.deltaY * 0.0012), 5, 36); }, { passive: false });
+    }
+
+    // ============================================================
+    // 9. 主迴圈
+    // ============================================================
+    function modalOpen() { return !$("t3Modal").classList.contains("hidden"); }
+    let doorOpen = 0, simClock = 0;
+    function loop() {
+      rafId = requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const sim = (G.started && !G.paused && !modalOpen()) ? dt * G.speed : 0;
+      simClock += sim;
+      if (focusReturnT > 0) { focusReturnT -= dt; if (focusReturnT <= 0) setCamGoal(PRESETS.overview); }
+      updateCamera(dt);
+      // 彈出動畫
+      for (let i = anims.length - 1; i >= 0; i--) {
+        const a = anims[i]; a.t += dt; const k = Math.min(1, a.t / a.dur);
+        const s = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); a.obj.scale.setScalar(Math.max(0.01, s));
+        if (k >= 1) { a.obj.scale.setScalar(1); anims.splice(i, 1); }
+      }
+      const t = performance.now() / 1000;
+      if (objs.steam) objs.steam.forEach(s => { const ph = (t * 0.6 + s.userData.ph) % 1; s.position.y = 1.45 + ph * 0.7; s.material.opacity = 0.55 * (1 - ph); s.scale.setScalar(0.8 + ph); });
+      if (objs.promoSign) objs.promoSign.scale.setScalar(1 + Math.sin(t * 5) * 0.04);
+      if (objs.welcomeLamp) objs.welcomeLamp.material.emissiveIntensity = 1 + Math.sin(t * 3) * 0.6;
+      if (objs.staff) objs.staff.g.position.y = Math.abs(Math.sin(t * 1.5)) * 0.03;
+      // 模擬
+      if (sim > 0) {
+        G.spawnT -= sim;
+        if (G.spawnT <= 0) {
+          if (customers.length < 12) spawnCustomer();
+          const n = Object.keys(G.done).length;
+          G.spawnT = Math.max(1.8, 6.0 - n * 0.28) * (3.5 / Math.max(1.2, G.rating)) * rand(0.8, 1.2);
+        }
+        customers.slice().forEach(c => updateCustomer(c, sim));
+      }
+      customers.forEach(c => animatePerson(c, sim, c.moving && sim > 0));
+      // 自動門
+      const near = customers.some(c => Math.hypot(c.g.position.x + 6.5, c.g.position.z - 7) < 2.6);
+      doorOpen += ((near ? 1 : 0) - doorOpen) * Math.min(1, dt * 6);
+      objs.doorL.position.x = -7.1 - doorOpen * 1.1; objs.doorR.position.x = -5.9 + doorOpen * 1.1;
+      // 飄字
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i]; f.t += dt; f.pos.y += dt * 0.9; f.L.el.style.opacity = String(Math.max(0, 1 - f.t / 1.6));
+        if (f.t > 1.6) { removeLabel(f.L); floaters.splice(i, 1); }
+      }
+      renderer.render(scene, camera);
+      updateLabels();
+    }
+    function resize() {
+      if (!renderer) return;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+
+    function init() {
+      wrap = $("t3Wrap"); labelsEl = $("t3Labels");
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      } catch (e) { $("t3Loading").textContent = "⚠️ 這台裝置不支援 WebGL 3D，請改用 Chrome 或更新瀏覽器。"; return false; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      wrap.appendChild(renderer.domElement);
+      projV = new THREE.Vector3();
+      clock = new THREE.Clock();
+      buildScene(); setupControls(renderer.domElement);
+      window.addEventListener("resize", resize);
+      inited = true; return true;
+    }
+
+    // ============================================================
+    // 10. HUD / 任務面板 / 紀錄
+    // ============================================================
+    function addLog(msg, type = "normal") { G.logs.unshift({ msg, type }); if (G.logs.length > 7) G.logs.pop(); renderLog(); }
+    function renderLog() { $("t3Log").innerHTML = `<div style="font-weight:900;color:#0f172a">📰 營業日誌</div>` + G.logs.map(l => `<div class="${l.type}">${esc(l.msg)}</div>`).join(""); }
+    function toast(msg) { const t = $("t3Toast"); t.textContent = msg; t.style.opacity = "1"; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.opacity = "0", 2400); }
+    function renderHUD() {
+      const L = LEVELS[Math.min(G.level, LEVELS.length - 1)];
+      $("t3LvBadge").textContent = `Lv${L.lv}`; $("t3LvName").textContent = L.name; $("t3LvEn").textContent = L.en;
+      $("t3Money").textContent = `$${Math.floor(G.money)}`; $("t3Stars").textContent = G.stars;
+      $("t3Rating").textContent = `${G.rating.toFixed(1)}★`; $("t3Rating").style.color = G.rating >= 3.5 ? "#4ade80" : G.rating >= 2.5 ? "#facc15" : "#f87171";
+      $("t3Served").textContent = G.served; $("t3CardCount").textContent = `${G.cards.length}/6`;
+      const bar = (id, txt, v, col, label) => { $(id).style.width = `${v}%`; $(id).style.background = v < 25 ? "#f43f5e" : col; $(txt).textContent = label || `${Math.round(v)}%`; };
+      bar("t3FoodBar", "t3FoodTxt", G.food, "#fb923c");
+      bar("t3DrinkBar", "t3DrinkTxt", D("cooler") ? G.drink : 0, "#38bdf8", D("cooler") ? null : "未上架");
+      $("t3PauseBtn").textContent = G.paused ? "▶ 繼續" : "⏸ 暫停"; $("t3PauseBtn").classList.toggle("on", G.paused);
+      $("t3SpeedBtn").textContent = `⏩ x${G.speed}`; $("t3SpeedBtn").classList.toggle("on", G.speed > 1);
+      // 更新任務按鈕的資金狀態
+      document.querySelectorAll("#t3Tasks .t3-go[data-cost]").forEach(b => b.classList.toggle("poor", G.money < +b.dataset.cost));
+      // 奧客倒數
+      customers.forEach(c => { if (c.angry) { const bar = document.getElementById(`t3al-${c.id}`); if (bar) bar.style.width = `${Math.max(0, c.angryT / 28 * 100)}%`; } });
+    }
+    function renderTasks() {
+      const L = LEVELS[Math.min(G.level, LEVELS.length - 1)];
+      const doneN = L.tasks.filter(t => D(t.id)).length;
+      $("t3Prog").textContent = `${doneN}/${L.tasks.length} 完成`;
+      $("t3LvBar").style.width = `${doneN / L.tasks.length * 100}%`;
+      $("t3Story").textContent = L.story;
+      $("t3Tasks").innerHTML = L.tasks.map(t => {
+        const done = D(t.id);
+        const qn = t.final ? 5 : t.codes.length;
+        return `<div class="t3-task ${done ? "done" : ""}">
+          <div class="t3-ti">${t.icon}</div>
+          <div class="t3-tb"><div class="t3-tt">${esc(t.title)}</div><div class="t3-td">${esc(t.desc)}</div>
+          <div class="t3-tm">${t.cost ? `💰 $${t.cost}` : "💰 免費"} · 🧠 ${t.mini ? "陳列小遊戲 + " : ""}${qn} 題（答對 ${t.need} 題過關）</div></div>
+          <button class="t3-go" ${done ? "" : `data-cost="${t.cost}"`} onclick="T3.startTask('${t.id}')">${done ? "✅" : "挑戰"}</button>
+        </div>`;
+      }).join("") + `<div style="font-size:11.5px;font-weight:700;color:#64748b;padding:4px 2px;line-height:1.5">💡 每答對 1 題 +10⭐、完成任務 +20⭐。資金不夠就先營業賺錢、補貨、處理奧客！</div><div style="font-size:11.5px;font-weight:800;color:#1d4ed8;padding:6px 8px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px">📖 題目都出自 龍騰版高中英文 第一冊 Lesson 8 課文，卡關就翻課本找答案！</div>`;
+      renderHUD();
+    }
+    function renderAlerts() {
+      const list = customers.filter(c => c.angry);
+      $("t3Alerts").innerHTML = list.map(c => {
+        const cp = COMPLAINTS[c.angry];
+        return `<div class="t3-alert" onclick="T3.resolve(${c.id})">
+          <div style="font-weight:900;font-size:13px">${cp.icon} ${esc(cp.who)}</div>
+          <div style="font-size:12px;font-weight:700;color:#334155">「${esc(cp.msg)}」</div>
+          <div style="font-size:11px;font-weight:800;color:#be123c;margin-top:2px">👆 點我英文安撫 · 永久解法：${esc(cp.fix)}</div>
+          <div class="t3-tbar"><div id="t3al-${c.id}" style="width:100%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    // ============================================================
+    // 11. 題目產生器 & 作答視窗
+    // ============================================================
+    function vocabExplain(key) {
+      const v = VD[key]; if (!v) return "";
+      return `<b>${esc(v.word)}</b> <span style="color:#9a3412">${esc(v.pos)}</span>｜${esc(v.zh)}<br><span style="color:#334155">例：${esc(v.example)}</span><br><span style="color:#64748b">${esc(v.exampleZh)}</span>`;
+    }
+    function otherWords(key, n) { return shuffle(Object.keys(VD).filter(k => k !== key)).slice(0, n).map(k => VD[k].word); }
+    function mkQ(tag, prompt, ans, ds, explain, speak) { const opts = shuffle([ans].concat(ds)); return { tag, prompt, opts, ans: opts.indexOf(ans), explain, speak }; }
+    function makeQ(code) {
+      const i = code.indexOf(":"), type = i < 0 ? code : code.slice(0, i), key = i < 0 ? "" : code.slice(i + 1);
+      if (type === "rand") return makeQ("c:" + pick(Object.keys(CLOZE)));
+      if (type === "c") { const c = CLOZE[key]; return mkQ("📝 單字片語填空", c.s, c.a, c.d, vocabExplain(key), c.s.replace("___", c.a)); }
+      if (type === "z") { const v = VD[key]; return mkQ("🀄 中翻英", `「${v.zh}」的英文是？`, v.word, otherWords(key, 3), vocabExplain(key), v.word); }
+      if (type === "v") { const v = VD[key]; return mkQ("🔤 英英解釋", `Which word or phrase means: “${v.enDef}”?`, v.word, otherWords(key, 3), vocabExplain(key), v.word); }
+      if (type === "s" || type === "g") { const s = STRAT[key]; return mkQ(s.tag, s.q, s.a, s.d, `📖 ${esc(s.e)}`, s.q.includes("___") ? s.q.replace("___", s.a) : s.a); }
+      if (type === "cs") { const s = CS[key]; return mkQ("🗣️ 顧客服務英文", s.q, s.a, s.d, "💬 有禮貌、說明解決方法，才是好店長！", s.a); }
+      return null;
+    }
+    function finalCodes() {
+      const cl = shuffle(Object.keys(CLOZE)).slice(0, 2).map(k => "c:" + k);
+      const z = "z:" + pick(Object.keys(VD));
+      const st = shuffle(["s:eye1", "s:kids", "s:imp1", "s:imp2", "s:promo", "s:stay1", "s:stay3", "g:comp1", "g:sothat", "s:main"]).slice(0, 2);
+      return shuffle(cl.concat([z], st));
+    }
+
+    let Q = null;
+    function showModal(html) { $("t3ModalBox").innerHTML = html; $("t3Modal").classList.remove("hidden"); }
+    function hideModal() { $("t3Modal").classList.add("hidden"); $("t3ModalBox").innerHTML = ""; }
+    function openQuiz(opt) {
+      const items = (typeof opt.codes === "function" ? opt.codes() : opt.codes).map(makeQ).filter(Boolean);
+      Q = { opt, items, i: 0, correct: 0, answered: false };
+      renderQuiz();
+    }
+    function renderQuiz() {
+      const { opt, items, i } = Q;
+      if (i >= items.length) return renderQuizResult();
+      const q = items[i];
+      showModal(`
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+          <div><div style="font-size:12px;font-weight:900;color:#9a3412">${esc(opt.title)}</div>
+          ${opt.sub ? `<div style="font-size:13.5px;font-weight:800;color:#be123c;margin-top:3px">${esc(opt.sub)}</div>` : ""}</div>
+          <div style="font-size:12px;font-weight:900;background:#0f172a;color:#fde047;padding:5px 11px;border-radius:999px">第 ${i + 1} / ${items.length} 題 · 答對 ${Q.correct}（需 ${opt.need}）</div>
+        </div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:900;background:#ffedd5;color:#9a3412;padding:3px 9px;border-radius:8px;border:1px solid #fdba74">${esc(q.tag)}</span></div>
+        <div style="font-size:21px;font-weight:900;line-height:1.5;margin-top:8px;color:#020617">${esc(q.prompt)}</div>
+        <div id="t3Opts">${q.opts.map((o, k) => `<button class="t3-qopt" onclick="T3.answer(${k})">${String.fromCharCode(65 + k)}. ${esc(o)}</button>`).join("")}</div>
+        <div id="t3Fb"></div>
+        ${opt.cancel !== false ? `<div style="text-align:right;margin-top:12px"><button class="t3-big" style="background:#e2e8f0;color:#334155;font-size:13px;padding:8px 14px" onclick="T3.quizCancel()">先離開</button></div>` : ""}
+      `);
+    }
+    function answer(k) {
+      if (!Q || Q.answered) return;
+      Q.answered = true;
+      const q = Q.items[Q.i], ok = k === q.ans;
+      document.querySelectorAll("#t3Opts .t3-qopt").forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add("ok"); else if (idx === k) b.classList.add("no"); });
+      if (ok) { Q.correct++; G.stars += 10; sfx("ok"); } else sfx("buzz");
+      $("t3Fb").innerHTML = `
+        <div style="margin-top:12px;padding:12px 14px;border-radius:14px;border:2px solid ${ok ? "#10b981" : "#e11d48"};background:${ok ? "#ecfdf5" : "#fff1f2"};font-size:14.5px;font-weight:700;line-height:1.6">
+          <div style="font-weight:900;font-size:16px;color:${ok ? "#047857" : "#be123c"}">${ok ? "✅ 答對了！+10⭐" : "❌ 正確答案：" + esc(q.opts[q.ans])}</div>
+          ${q.explain ? `<div style="margin-top:4px">${q.explain}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+          <button class="t3-big" style="background:#0f172a;color:#fff" onclick="T3.speak()">🔊 朗讀</button>
+          <button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.nextQ()">${Q.i + 1 < Q.items.length ? "下一題 →" : "看結果 →"}</button>
+        </div>`;
+      renderHUD();
+    }
+    function nextQ() { if (!Q) return; Q.i++; Q.answered = false; renderQuiz(); }
+    function renderQuizResult() {
+      const { opt, correct, items } = Q, passed = correct >= opt.need;
+      if (opt.instant) { const o = opt; Q = null; hideModal(); o.onDone(passed, correct); return; }
+      showModal(`
+        <div style="text-align:center;padding:8px 0">
+          <div style="font-size:54px">${passed ? "🎉" : "💪"}</div>
+          <div style="font-size:24px;font-weight:900;margin-top:4px">${passed ? "挑戰成功！" : "差一點點！"}</div>
+          <div style="font-size:16px;font-weight:800;color:#475569;margin-top:6px">答對 ${correct} / ${items.length} 題（需要 ${opt.need} 題）</div>
+          ${passed && opt.successText ? `<div style="font-size:15px;font-weight:800;color:#047857;margin-top:10px">${esc(opt.successText)}</div>` : ""}
+          ${!passed ? `<div style="font-size:14px;font-weight:800;color:#1d4ed8;margin-top:10px;padding:10px;border-radius:12px;background:#eff6ff;border:2px solid #93c5fd">📖 不確定答案？翻開 龍騰版高中英文 第一冊 Lesson 8，找找看相關段落再挑戰！</div>` : ""}
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+            ${passed ? `<button class="t3-big" style="background:#10b981;color:#fff" onclick="T3.quizDone(true)">✅ 完成，回到店裡</button>`
+              : `<button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.quizRetry()">🔁 再挑戰一次</button>
+                 <button class="t3-big" style="background:#e2e8f0;color:#334155" onclick="T3.quizDone(false)">先回去營業</button>`}
+          </div>
+        </div>`);
+      if (passed) sfx("level");
+    }
+    function quizDone(passed) { const o = Q && Q.opt, c = Q ? Q.correct : 0; Q = null; hideModal(); if (o && o.onDone) o.onDone(passed, c); renderHUD(); }
+    function quizRetry() { const o = Q.opt; openQuiz(o); }
+    function quizCancel() { const o = Q && Q.opt; Q = null; hideModal(); if (o && o.onCancel) o.onCancel(); }
+
+    // ============================================================
+    // 12. 任務流程 / 陳列小遊戲 / 升級
+    // ============================================================
+    function startTask(id) {
+      const t = ALL_TASKS[id]; if (!t || D(id)) return;
+      if (t.levelIdx !== G.level) { toast("🔒 請先完成目前關卡的任務！"); return; }
+      if (G.money < t.cost) { toast(`💸 資金不足！還差 $${Math.ceil(t.cost - G.money)}，先讓顧客上門消費吧！`); return; }
+      const runQuiz = () => openQuiz({
+        title: `${t.icon} 任務：${t.title}`, sub: t.cost ? `通過考核後花費 $${t.cost} 立即建造` : "", codes: t.final ? finalCodes : t.codes, need: t.need,
+        successText: t.final ? "👑 你已精通 Lesson 8 所有超商行銷心理學！" : `「${t.title}」馬上出現在店裡！`,
+        onDone: passed => { if (passed) completeTask(t); }
+      });
+      if (t.mini === "shelf") openShelfGame(runQuiz); else runQuiz();
+    }
+    function completeTask(t) {
+      G.money -= t.cost; G.done[t.id] = true; G.stars += 20;
+      G.rating = Math.min(5, G.rating + 0.25);
+      addLog(`✨ 解鎖【${t.title}】+20⭐`, "level");
+      // 立即解除相關抱怨
+      const fixes = { shelves: "lost", selfcheck: "line", atm: "noatm", mobilepay: "nopay", seating: "noseat", dinner: "hungry" };
+      customers.forEach(c => { if (c.angry && c.angry === fixes[t.id]) { calm(c); say(c, "😊 這樣好多了！"); } });
+      buildFx(t.id);
+      renderTasks();
+      const L = LEVELS[G.level];
+      if (L.tasks.every(x => D(x.id))) { const tryShow = () => { if (modalOpen()) setTimeout(tryShow, 600); else levelComplete(L); }; setTimeout(tryShow, 900); }
+    }
+    function levelComplete(L) {
+      if (!G.cards.includes(L.lv)) G.cards.push(L.lv);
+      sfx("level");
+      const last = G.level >= LEVELS.length - 1;
+      if (!last) { G.money += 100; addLog(`🎊 Level ${L.lv} 通關！店長獎金 $100`, "level"); }
+      showModal(cardHtml(L, true) + `
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="t3-big" style="background:#f97316;color:#fff;font-size:16px" onclick="T3.nextLevel()">${last ? "👑 領取傳奇店長證書" : `🚀 前往 Lv${L.lv + 1}：${esc(LEVELS[G.level + 1].name)}`}</button>
+        </div>`);
+    }
+    function nextLevel() {
+      hideModal();
+      if (G.level >= LEVELS.length - 1) { showEnding(); return; }
+      G.level++; renderTasks();
+      toast(`🆕 Lv${G.level + 1}「${LEVELS[G.level].name}」開放！`);
+      if (G.level === 3) addLog("⚠️ 注意：開始會有人要 ATM、行動支付了！", "warn");
+    }
+    function cardHtml(L, celebrate) {
+      const c = L.card;
+      return `
+        <div style="text-align:center">
+          ${celebrate ? `<div style="font-size:13px;font-weight:900;color:#7c3aed">🎊 Level ${L.lv} 通關！獲得課文策略卡</div><div style="font-size:12.5px;font-weight:800;color:#1d4ed8;margin-top:4px">📖 請在龍騰第一冊 L8 課本裡找到這句話，用螢光筆畫起來！</div>` : ""}
+          <div style="margin-top:8px;border-radius:20px;border:3px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#ffffff);padding:18px;text-align:left">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:900;background:#f59e0b;color:#0f172a;padding:3px 10px;border-radius:8px">🃏 策略卡 ${L.lv}/6</span>
+              <button class="t3-big" style="background:#0f172a;color:#fff;font-size:12px;padding:6px 10px" onclick="speakText(${esc(JSON.stringify(c.en))})">🔊 朗讀</button>
+            </div>
+            <div style="font-size:19px;font-weight:900;margin-top:8px">${esc(c.title)}</div>
+            <div style="font-size:18px;font-weight:800;color:#020617;line-height:1.6;margin-top:8px;padding:10px 12px;background:#fef9c3;border-left:5px solid #ea580c;border-radius:10px">${esc(c.en)}</div>
+            <div style="font-size:15px;font-weight:700;color:#334155;margin-top:8px">${esc(c.zh)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+              ${c.keys.map(k => VD[k] ? `<span style="font-size:13px;font-weight:800;padding:4px 9px;border-radius:9px;background:#fff;border:1.5px solid #fdba74">${esc(VD[k].word)} <span style="color:#047857">${esc(VD[k].zh)}</span></span>` : "").join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+    function showCards() {
+      const got = LEVELS.filter(L => G.cards.includes(L.lv));
+      showModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:900">🃏 課文策略卡收集冊 (${got.length}/6)</div>
+        <button class="t3-big" style="background:#0f172a;color:#fff;padding:8px 12px" onclick="T3.closeModal()">✕ 關閉</button></div>
+        <div style="font-size:13px;font-weight:700;color:#64748b;margin:4px 0 10px">每通過一關就能收集一張，等於全課重點懶人包！</div>
+        ${got.length ? got.map(L => `<div style="margin-top:12px">${cardHtml(L, false)}</div>`).join("") : `<div style="padding:30px;text-align:center;font-weight:800;color:#94a3b8">還沒有策略卡，先完成 Lv1 的任務吧！</div>`}
+        ${LEVELS.filter(L => !G.cards.includes(L.lv)).map(L => `<div style="margin-top:10px;padding:14px;border-radius:16px;border:2px dashed #cbd5e1;font-weight:900;color:#94a3b8">🔒 策略卡 ${L.lv}：${esc(L.name)}</div>`).join("")}
+      `);
+    }
+
+    // 陳列小遊戲
+    const SG_ITEMS = [
+      { id: "bento", l: "🍱 招牌便當", tag: "高利潤 · 人氣 TOP1", a: "eye" }, { id: "noodle", l: "🍜 牛肉泡麵", tag: "熱門商品", a: "eye" },
+      { id: "tea", l: "🧋 特濃茶", tag: "熱門 · 高利潤", a: "eye" }, { id: "dino", l: "🦖 恐龍玩具", tag: "兒童商品", a: "low" },
+      { id: "egg", l: "🥚 驚喜蛋", tag: "兒童商品", a: "low" }, { id: "tissue", l: "🧻 抽取衛生紙", tag: "一般日用品", a: "mid" },
+      { id: "soap", l: "🧴 洗碗精", tag: "一般日用品", a: "mid" }
+    ];
+    const SG_TIERS = [
+      { id: "eye", name: "👁️ 上層：黃金視線高度 160cm（成人一抬眼就看到）", cls: "eye" },
+      { id: "mid", name: "📦 中層：一般商品", cls: "" },
+      { id: "low", name: "🧒 下層：兒童視線高度 85cm", cls: "low" }
+    ];
+    let SG = null;
+    function openShelfGame(onPass) { SG = { sel: null, place: {}, onPass, checked: false, items: shuffle(SG_ITEMS) }; renderShelfGame(); }
+    function chip(it) {
+      let st = "";
+      if (SG.checked && SG.place[it.id]) st = SG.place[it.id] === it.a ? "right" : "wrong";
+      return `<button class="t3-chip ${SG.sel === it.id ? "sel" : ""} ${st}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${it.id}')" onclick="event.stopPropagation();T3.sgPick('${it.id}')">${it.l}<small>${it.tag}</small></button>`;
+    }
+    function renderShelfGame() {
+      const pool = SG.items.filter(it => !SG.place[it.id]);
+      showModal(`
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <div><div style="font-size:12px;font-weight:900;color:#9a3412">👁️ 任務：黃金視線陳列 · 陳列小遊戲</div>
+          <div style="font-size:20px;font-weight:900;margin-top:2px">Eye level is buy level！把商品放到正確的貨架層</div>
+          <div style="font-size:13.5px;font-weight:700;color:#475569;margin-top:4px">點一下商品、再點一下貨架層（電腦也可直接拖曳）。提示：課文說最 <b>profitable</b> 和 <b>popular</b> 的放哪？<b>aimed at children</b> 的放哪？</div></div>
+          <button class="t3-big" style="background:#e2e8f0;color:#334155;padding:8px 12px;font-size:13px" onclick="T3.closeModal()">先離開</button>
+        </div>
+        <div style="margin-top:12px;padding:10px;border-radius:14px;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;flex-wrap:wrap;gap:7px;min-height:56px">
+          ${pool.length ? pool.map(chip).join("") : `<span style="font-weight:800;color:#64748b;align-self:center">所有商品都上架了！按「檢查陳列」</span>`}
+        </div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:9px;border:6px solid #475569;border-radius:18px;padding:10px;background:#e2e8f0">
+          ${SG_TIERS.map(tr => `<div><div style="font-size:12.5px;font-weight:900;color:#334155;margin-bottom:4px">${tr.name}</div>
+            <div class="t3-tier ${tr.cls}" onclick="T3.sgPlace('${tr.id}')" ondragover="event.preventDefault()" ondrop="event.preventDefault();T3.sgDrop(event,'${tr.id}')">
+              ${SG.items.filter(it => SG.place[it.id] === tr.id).map(chip).join("") || `<span style="font-size:12px;color:#94a3b8;font-weight:800">（點這裡放上選好的商品）</span>`}
+            </div></div>`).join("")}
+        </div>
+        <div id="t3SgFb" style="margin-top:10px;font-weight:900;font-size:15px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+          <button class="t3-big" style="background:#e2e8f0;color:#334155" onclick="T3.sgReset()">↺ 重排</button>
+          <button class="t3-big" style="background:#10b981;color:#fff" onclick="T3.sgCheck()">✅ 檢查陳列</button>
+        </div>`);
+    }
+    function sgPick(id) {
+      if (SG.place[id] && SG.sel !== id) { SG.sel = id; }
+      else SG.sel = SG.sel === id ? null : id;
+      SG.checked = false; renderShelfGame();
+    }
+    function sgPlace(tier) { if (!SG.sel) { return; } SG.place[SG.sel] = tier; SG.sel = null; SG.checked = false; if (typeof playPopSound === "function") playPopSound(); renderShelfGame(); }
+    function sgDrop(e, tier) { const id = e.dataTransfer.getData("text/plain"); if (id) { SG.place[id] = tier; SG.sel = null; SG.checked = false; renderShelfGame(); } }
+    function sgReset() { SG.place = {}; SG.sel = null; SG.checked = false; renderShelfGame(); }
+    function sgCheck() {
+      if (SG.items.some(it => !SG.place[it.id])) { $("t3SgFb").innerHTML = `<span style="color:#b45309">⚠️ 還有商品沒上架喔！</span>`; return; }
+      SG.checked = true;
+      const wrong = SG.items.filter(it => SG.place[it.id] !== it.a);
+      renderShelfGame();
+      if (wrong.length) { sfx("buzz"); $("t3SgFb").innerHTML = `<span style="color:#be123c">❌ 有 ${wrong.length} 樣放錯了（紅色）。再想想：Eye level is buy level！</span>`; }
+      else {
+        sfx("ok"); G.stars += 10;
+        $("t3SgFb").innerHTML = `<span style="color:#047857">🎉 完美陳列！+10⭐ 高利潤商品在成人視線、玩具在兒童視線。接下來是店長考核！</span>
+          <div style="text-align:right;margin-top:8px"><button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.sgNext()">下一步：店長考核 →</button></div>`;
+      }
+    }
+    function sgNext() { const f = SG.onPass; SG = null; hideModal(); f(); }
+
+    // 處理奧客
+    function resolveComplaint(c) {
+      if (!c || !c.angry || modalOpen()) return;
+      const cp = COMPLAINTS[c.angry];
+      const code = Math.random() < 0.6 ? "cs:" + cp.cs : "rand";
+      openQuiz({
+        title: `${cp.icon} 奧客：${cp.who}`, sub: `「${cp.msg}」答對就能安撫顧客！（永久解法：${cp.fix}）`, codes: [code], need: 1, instant: true, cancel: false,
+        successText: "顧客被你的專業英文服務感動了！",
+        onDone: passed => {
+          if (!c.angry) return;
+          if (passed) {
+            if (cp.restock) restock(cp.restock, true);
+            calm(c); G.rating = Math.min(5, G.rating + 0.1); G.stars += 5;
+            say(c, "😊 OK, thank you!"); addLog(`🙏 成功安撫${cp.who} +5⭐`, "good");
+          } else angryLeave(c, true);
+          renderHUD();
+        }
+      });
+    }
+    function restock(kind, fromComplaint) {
+      if (kind === "drink" && !D("cooler")) { toast("🥤 冷藏櫃還沒上架！先完成 Lv1「冷藏櫃飲料上架」"); return; }
+      if (G.money < 40) { if (!fromComplaint) { toast("💸 資金不足 $40，先營業賺錢！"); return; } }
+      else G.money -= 40;
+      if (kind === "food") G.food = 100; else G.drink = 100;
+      addLog(kind === "food" ? "🍱 食物已補滿 100%（-$40）" : "🥤 飲料已補滿 100%（-$40）", "good");
+      if (!fromComplaint) customers.forEach(c => { if (c.angry && COMPLAINTS[c.angry].restock === kind) { calm(c); say(c, "😊 有了有了！"); } });
+      if (typeof playPopSound === "function") playPopSound();
+      renderHUD();
+    }
+
+    // ============================================================
+    // 13. 開始畫面 / 玩法 / 結局
+    // ============================================================
+    function helpHtml() {
+      return `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px;font-size:13.5px;font-weight:700;line-height:1.5">
+          <div style="padding:11px;border-radius:14px;background:#fff7ed;border:2px solid #fdba74">📋 <b>完成任務</b>：左側任務答對題目（單字、片語、課文策略）就能解鎖新設施，每答對 +10⭐</div>
+          <div style="padding:11px;border-radius:14px;background:#ecfdf5;border:2px solid #6ee7b7">💰 <b>營業賺錢</b>：顧客會自己進店逛貨架、拿飲料、排隊結帳。策略越多，客單價越高</div>
+          <div style="padding:11px;border-radius:14px;background:#fff1f2;border:2px solid #fda4af">🚨 <b>處理奧客</b>：顧客頭上出現紅色抱怨就點它，用英文回答安撫。放著不管會氣走、好評下降</div>
+          <div style="padding:11px;border-radius:14px;background:#eff6ff;border:2px solid #93c5fd">🍱 <b>記得補貨</b>：食物、飲料賣完會有人抱怨。畫面下方可以補貨</div>
+          <div style="padding:11px;border-radius:14px;background:#faf5ff;border:2px solid #d8b4fe">🃏 <b>收集策略卡</b>：6 個關卡對應課文 P1–P5，通關就得到重點卡</div>
+          <div style="padding:11px;border-radius:14px;background:#f8fafc;border:2px solid #cbd5e1">🎥 <b>操作 3D</b>：拖曳旋轉、滾輪／雙指縮放，或按下方視角按鈕</div>
+        </div>`;
+    }
+    function bookBox(big) {
+      return `<div style="margin-top:12px;padding:${big ? "14px 16px" : "10px 12px"};border-radius:16px;background:#eff6ff;border:2.5px solid #3b82f6;text-align:left">
+        <div style="font-size:${big ? 16 : 14}px;font-weight:900;color:#1e3a8a">📖 玩之前，先讀課本！</div>
+        <div style="font-size:${big ? 14.5 : 13}px;font-weight:700;color:#1e293b;line-height:1.6;margin-top:4px">
+          遊戲裡的單字、片語和行銷策略全部來自 <b>龍騰版高中英文 第一冊 Lesson 8</b><br>
+          <i>“Convenience Stores: Where Our Wallets Are Always Open”</i><br>
+          建議先把課文 P1–P5 讀過一遍、看熟本課單字，玩的時候會更順！
+        </div>
+      </div>`;
+    }
+    function showBook() {
+      showModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:900">📖 課本對照：龍騰版高中英文 第一冊 Lesson 8</div>
+        <button class="t3-big" style="background:#0f172a;color:#fff;padding:8px 12px" onclick="T3.closeModal()">✕ 回到店裡</button></div>
+        ${bookBox(false)}
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700;line-height:1.5">
+          ${LEVELS.map(L => `<div style="padding:10px 12px;border-radius:12px;background:#fff;border:2px solid ${G.cards.includes(L.lv) ? "#34d399" : "#e2e8f0"}">
+            <b>Lv${L.lv} ${esc(L.name)}</b> <span style="color:#9a3412">${esc(L.en)}</span>${G.cards.includes(L.lv) ? " ✅" : ""}<br>
+            <span style="color:#475569">${esc(L.card.zh)}</span></div>`).join("")}
+        </div>
+        <div style="margin-top:10px;font-size:13px;font-weight:800;color:#64748b">💡 遊戲中的 P1–P5 對應課本的第 1–5 段，Lv4 是延伸的顧客服務英文。</div>`);
+    }
+    function showStart() {
+      showModal(`
+        <div style="text-align:center">
+          <div style="display:flex;height:8px;border-radius:9px;overflow:hidden;max-width:220px;margin:0 auto 10px"><div style="flex:1;background:#f97316"></div><div style="flex:1;background:#10b981"></div><div style="flex:1;background:#dc2626"></div></div>
+          <div style="font-size:13px;font-weight:900;color:#9a3412">Lesson 8 · Convenience Stores: Where Our Wallets Are Always Open</div>
+          <div style="font-size:30px;font-weight:900;margin-top:4px">🏪 3D 超商大亨</div>
+          <div style="font-size:15px;font-weight:700;color:#475569;margin-top:6px">用課文教的行銷策略，把一間亂七八糟的小店，經營成顧客「錢包永遠打開」的傳奇超商！</div>
+        </div>
+        ${bookBox(true)}
+        ${helpHtml()}
+        <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">
+          <input id="t3NameIn" maxlength="10" placeholder="輸入店長名字（例：Daphne）" value="${esc(G.name || "")}" style="flex:1;min-width:200px;max-width:320px;padding:12px 14px;border-radius:14px;border:2.5px solid #cbd5e1;font-size:16px;font-weight:800;color:#0f172a" onkeydown="if(event.key==='Enter')T3.begin()" />
+          <button class="t3-big" style="background:linear-gradient(90deg,#f97316,#e11d48);color:#fff;font-size:17px" onclick="T3.begin()">🔔 開店營業！</button>
+        </div>
+        <div style="text-align:center;margin-top:14px;font-size:12.5px;font-weight:800;color:#94a3b8">Made by Daphne Lin 2026</div>`);
+      setTimeout(() => { const i = $("t3NameIn"); if (i) i.focus(); }, 100);
+    }
+    function begin() {
+      const i = $("t3NameIn"); G.name = (i && i.value.trim()) || "店長";
+      hideModal(); G.started = true; applyBuilds();
+      if (typeof playDoorChime === "function") playDoorChime();
+      addLog(`🎉 ${G.name} 的超商開張了！先完成 Lv1 任務吧`, "level");
+      renderTasks(); setCamGoal(PRESETS.overview);
+    }
+    function showEnding() {
+      G.ended = false;
+      const stars = G.rating >= 4.5 ? "★★★★★" : G.rating >= 3.5 ? "★★★★☆" : "★★★☆☆";
+      showModal(`
+        <div style="text-align:center;border:6px double #b45309;border-radius:22px;padding:22px;background:linear-gradient(180deg,#fffbeb,#fff)">
+          <div style="font-size:52px">👑</div>
+          <div style="font-size:13px;font-weight:900;color:#9a3412;letter-spacing:2px">CERTIFICATE · 傳奇超商店長</div>
+          <div style="font-size:30px;font-weight:900;margin-top:6px">${esc(G.name)}</div>
+          <div style="font-size:15px;font-weight:700;color:#475569;margin-top:8px;line-height:1.7">
+            成功運用 <b>Eye level is buy level</b>、<b>Impulse purchases</b>、<b>Stay longer, spend more</b> 三大策略，<br>把小店經營成傳奇超商！
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px">
+            <div style="padding:10px;border-radius:12px;background:#0f172a;color:#fde047;font-weight:900">⭐ ${G.stars}<div style="font-size:11px;color:#94a3b8">店長點數</div></div>
+            <div style="padding:10px;border-radius:12px;background:#0f172a;color:#4ade80;font-weight:900">$${Math.floor(G.earned)}<div style="font-size:11px;color:#94a3b8">總營收</div></div>
+            <div style="padding:10px;border-radius:12px;background:#0f172a;color:#fff;font-weight:900">👥 ${G.served}<div style="font-size:11px;color:#94a3b8">服務人次</div></div>
+            <div style="padding:10px;border-radius:12px;background:#0f172a;color:#facc15;font-weight:900">${stars}<div style="font-size:11px;color:#94a3b8">顧客好評</div></div>
+          </div>
+          <div style="margin-top:14px;padding:12px;border-radius:14px;background:#ecfeff;border:2px solid #67e8f9;font-size:14.5px;font-weight:800;color:#0e7490;line-height:1.6">
+            🛡️ 但別忘了課文最後一段：下次你當顧客時，<br><i>“Try to be more aware of the clever strategies convenience stores use to get deeper into your pocket.”</i>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+            <button class="t3-big" style="background:#10b981;color:#fff" onclick="T3.closeModal()">🏪 繼續經營</button>
+            <button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.restart()">🔁 重新開一家店</button>
+            <button class="t3-big" style="background:#1d4ed8;color:#fff" onclick="T3.showBook()">📖 回課本複習</button>
+          </div>
+          <div style="margin-top:14px;font-size:12.5px;font-weight:800;color:#92400e;letter-spacing:1px">— Made by Daphne Lin 2026 —</div>
+        </div>`);
+      sfx("level");
+    }
+    function restart() {
+      customers.slice().forEach(removeCustomer); queue.length = 0; seats.forEach(s => s.c = null);
+      floaters.forEach(f => removeLabel(f.L)); floaters.length = 0;
+      const nm = G.name; resetState(); G.name = nm;
+      applyBuilds(); hideModal(); renderTasks(); renderLog(); renderAlerts(); showStart();
+    }
+
+    // ============================================================
+    // 14. 開啟 / 關閉
+    // ============================================================
+    function open() {
+      if (typeof closeModal === "function") { try { closeModal(); } catch (e) { } }
+      if (typeof setToolMode === "function") { try { setToolMode("pointer"); } catch (e) { } }
+      $("t3d").classList.remove("hidden"); document.body.style.overflow = "hidden";
+      const after = () => {
+        if (!inited && !init()) return;
+        $("t3Loading").style.display = "none";
+        resize(); clock.getDelta();
+        if (!rafId) loop();
+        clearInterval(hudTimer); hudTimer = setInterval(renderHUD, 250);
+        renderTasks(); renderLog(); renderAlerts();
+        if (!G.started) showStart();
+      };
+      if (THREE) after(); else loadThree(after);
+    }
+    function close() {
+      $("t3d").classList.add("hidden"); document.body.style.overflow = "";
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      clearInterval(hudTimer); hudTimer = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    window.T3 = {
+      open, close, showBook, startTask, answer, nextQ, quizDone, quizRetry, quizCancel, nextLevel, showCards, restock, begin, restart,
+      speak: () => { if (Q && Q.items[Q.i]) speakText(Q.items[Q.i].speak); },
+      closeModal: () => { SG = null; Q = null; hideModal(); },
+      resolve: id => resolveComplaint(customers.find(c => c.id === id)),
+      togglePause: () => { G.paused = !G.paused; renderHUD(); },
+      toggleSpeed: () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; renderHUD(); },
+      togglePanel: () => $("t3Panel").classList.toggle("open"),
+      showHelp: () => showModal(`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:900">❔ 玩法說明</div><button class="t3-big" style="background:#0f172a;color:#fff;padding:8px 12px" onclick="T3.closeModal()">✕ 關閉</button></div>${bookBox(false)}${helpHtml()}<div style="text-align:center;margin-top:12px;font-size:12px;font-weight:800;color:#94a3b8">Made by Daphne Lin 2026</div>`),
+      cam: name => { focusReturnT = 0; setCamGoal(PRESETS[name]); },
+      sgPick, sgPlace, sgDrop, sgReset, sgCheck, sgNext
+    };
+    window.openStore3D = open;
+  })();
+  </script>
+
+
+  <script>
+    window.addEventListener('load', () => openStore3D());
+  </script>
+</body>
+</html>
