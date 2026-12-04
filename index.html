@@ -94,13 +94,64 @@
       osc.start(now); osc.stop(now + 0.1);
     }
 
+    // ===== 朗讀（修正 Android：先選英文語音、不在 speak 前硬 cancel、失敗時自動改用線上語音）=====
+    let _ttsVoice = null, _ttsUtter = null, _ttsAudio = null, _ttsQueue = [];
+    function _pickVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const vs = window.speechSynthesis.getVoices() || [];
+      return vs.find(v => /en[-_]US/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang))
+        || vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    }
+    if ('speechSynthesis' in window) {
+      _ttsVoice = _pickVoice();
+      try { window.speechSynthesis.addEventListener('voiceschanged', () => { _ttsVoice = _pickVoice(); }); } catch (e) { window.speechSynthesis.onvoiceschanged = () => { _ttsVoice = _pickVoice(); }; }
+    }
+    function _ttsNotice() {
+      let t = document.getElementById('ttsNotice');
+      if (!t) {
+        t = document.createElement('div'); t.id = 'ttsNotice';
+        t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#0f172a;color:#fde047;border:2px solid #f59e0b;border-radius:16px;padding:10px 16px;font:800 14px/1.5 "Noto Sans TC",sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+        document.body.appendChild(t);
+      }
+      t.innerHTML = '🔇 這台裝置目前無法朗讀<br><span style="color:#e2e8f0;font-weight:700;font-size:12.5px">Android：到「設定 → 系統 → 語言 → 文字轉語音」，引擎選 Google、下載英文語音包後再試一次</span>';
+      t.style.display = 'block'; clearTimeout(_ttsNotice._t); _ttsNotice._t = setTimeout(() => { t.style.display = 'none'; }, 6000);
+    }
+    function _ttsChunks(text) {
+      const parts = String(text).match(/[^.!?]+[.!?]*\s*/g) || [String(text)];
+      const out = []; let cur = '';
+      parts.forEach(p => { if ((cur + p).length > 180 && cur) { out.push(cur.trim()); cur = ''; } cur += p; });
+      if (cur.trim()) out.push(cur.trim());
+      return out.map(s => s.slice(0, 190));
+    }
+    function _ttsPlayNext() {
+      const s = _ttsQueue.shift(); if (!s) return;
+      try {
+        _ttsAudio = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed=0.9&q=' + encodeURIComponent(s));
+        _ttsAudio.onended = _ttsPlayNext;
+        _ttsAudio.onerror = () => { _ttsQueue = []; _ttsNotice(); };
+        const p = _ttsAudio.play(); if (p && p.catch) p.catch(() => { _ttsQueue = []; _ttsNotice(); });
+      } catch (e) { _ttsNotice(); }
+    }
+    function _ttsFallback(text) {
+      if (_ttsAudio) { try { _ttsAudio.pause(); } catch (e) { } }
+      _ttsQueue = _ttsChunks(text); _ttsPlayNext();
+    }
     function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.92;
-      window.speechSynthesis.speak(utterance);
+      if (!text) return;
+      if (_ttsAudio) { try { _ttsAudio.pause(); } catch (e) { } _ttsQueue = []; }
+      const ss = window.speechSynthesis;
+      if (!ss || typeof SpeechSynthesisUtterance === 'undefined') { _ttsFallback(text); return; }
+      if (!_ttsVoice) _ttsVoice = _pickVoice();
+      if (ss.speaking || ss.pending) ss.cancel();
+      try { ss.resume(); } catch (e) { }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.92; if (_ttsVoice) u.voice = _ttsVoice;
+      _ttsUtter = u; // 保留參考，避免 Android 在播放前被回收
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onerror = e => { if (!started && e.error !== 'interrupted' && e.error !== 'canceled') _ttsFallback(text); started = true; };
+      ss.speak(u);
+      setTimeout(() => { if (!started && _ttsUtter === u && !ss.speaking) { try { ss.cancel(); } catch (e) { } _ttsFallback(text); } }, 1300);
     }
 
     function toggleGameSound() {
@@ -222,6 +273,7 @@
         <div class="t3-stat" title="服務人次"><span>👥</span><b id="t3Served">0</b></div>
       </div>
       <div class="t3-btns">
+        <button class="t3-btn" id="t3ModeBtn" onclick="T3.toggleMode()" title="切換遊戲節奏">🌿 輕鬆</button>
         <button class="t3-btn" id="t3PauseBtn" onclick="T3.togglePause()">⏸ 暫停</button>
         <button class="t3-btn" id="t3SpeedBtn" onclick="T3.toggleSpeed()">⏩ x1</button>
         <button class="t3-btn" onclick="T3.showCards()">🃏 策略卡 <span id="t3CardCount">0/6</span></button>
@@ -392,9 +444,15 @@
     // 2. 遊戲狀態
     // ============================================================
     const G = {};
+    // 遊戲節奏：輕鬆模式（預設）／挑戰模式
+    const MODES = {
+      relax: { label: "🌿 輕鬆", spawn: 1.8, maxC: 7, angryMax: 1, angryT: 45, complainMul: 0.45, drain: 0.6, leavePenalty: 0.4, grumble: 0.02 },
+      challenge: { label: "🔥 挑戰", spawn: 1.0, maxC: 12, angryMax: 2, angryT: 28, complainMul: 1, drain: 1, leavePenalty: 1, grumble: 0.06 }
+    };
+    const P = () => MODES[G.mode] || MODES.relax;
     function resetState() {
       Object.assign(G, { started: false, ended: false, paused: false, speed: 1, money: 150, stars: 0, rating: 3.5, served: 0, earned: 0,
-        level: 0, done: {}, food: 80, drink: 80, logs: [], spawnT: 1.5, angry: 0, lastChime: 0, lastCoin: 0, cards: [], name: G.name || "" });
+        level: 0, done: {}, food: 80, drink: 80, logs: [], spawnT: 1.5, angry: 0, lastChime: 0, lastCoin: 0, cards: [], name: G.name || "", mode: G.mode || "relax" });
     }
     resetState();
     const D = id => !!G.done[id];
@@ -798,15 +856,15 @@
     function shelfShop(c) {
       if (!D("shelves")) { if (Math.random() < 0.6) complain(c, "lost"); else say(c, "😵 找不到東西…"); return; }
       if (G.food <= 0) { complain(c, "nofood"); return; }
-      G.food = Math.max(0, G.food - 7); c.boughtFood = true;
+      G.food = Math.max(0, G.food - 7 * P().drain); c.boughtFood = true;
       if (G.food < 22 && Math.random() < 0.3) { complain(c, "nofood"); return; }
       say(c, D("eyelevel") ? pick(["😍 視線高度的便當！", "👁️ 一抬頭就看到了！", "🍜 拿一碗泡麵"]) : pick(["🛒 拿點零食", "🤔 買什麼好呢…"]));
     }
-    function kidShop(c) { G.food = Math.max(0, G.food - 3); say(c, pick(["🧸 我要這個！", "🦖 媽媽買給我！", "🥚 驚喜蛋！"])); }
+    function kidShop(c) { G.food = Math.max(0, G.food - 3 * P().drain); say(c, pick(["🧸 我要這個！", "🦖 媽媽買給我！", "🥚 驚喜蛋！"])); }
     function coolerShop(c) {
       if (!D("cooler")) { say(c, "🧊 冰箱空空…"); return; }
       if (G.drink <= 0) { complain(c, "nodrink"); return; }
-      G.drink = Math.max(0, G.drink - 6); c.boughtDrink = true; say(c, pick(["🥤 冰涼！", "🧋 來杯奶茶", "🥛 鮮乳一瓶"]));
+      G.drink = Math.max(0, G.drink - 6 * P().drain); c.boughtDrink = true; say(c, pick(["🥤 冰涼！", "🧋 來杯奶茶", "🥛 鮮乳一瓶"]));
     }
     function atmUse(c) { c.usedATM = true; say(c, "🏧 領錢順便買！"); }
 
@@ -862,9 +920,9 @@
     }
 
     function complain(c, type) {
-      if (G.angry >= 2 || c.leaving) { G.rating = Math.max(1, G.rating - 0.06); say(c, "😒 唉…算了"); return false; }
+      if (G.angry >= P().angryMax || c.leaving || (type !== "nofood" && type !== "nodrink" && Math.random() > P().complainMul)) { G.rating = Math.max(1, G.rating - P().grumble); say(c, "😒 唉…算了"); return false; }
       const cp = COMPLAINTS[type];
-      c.angry = type; c.angryT = 28; G.angry++; c.complained[type] = true;
+      c.angry = type; c.angryT = P().angryT; G.angry++; c.complained[type] = true;
       c.bubble.el.style.display = "none";
       c.angryLbl = mkLabel("t3-lbl t3-angry", () => tmpV.set(c.g.position.x, c.g.position.y + (c.kid ? 1.5 : 2.25), c.g.position.z));
       c.angryLbl.el.innerHTML = `${cp.icon} ${esc(cp.msg)}<small>👆 點我用英文安撫顧客</small>`;
@@ -882,7 +940,7 @@
     function angryLeave(c, wrong) {
       const cp = COMPLAINTS[c.angry];
       calm(c);
-      G.rating = Math.max(1, G.rating - (wrong ? 0.2 : 0.28));
+      G.rating = Math.max(1, G.rating - (wrong ? 0.2 : 0.28) * P().leavePenalty);
       addLog(`😠 ${cp ? cp.who : "顧客"}氣得離開了…好評下降！`, "bad");
       leaveNow(c);
       say(c, "😠 再也不來了！", 3);
@@ -1029,9 +1087,9 @@
       if (sim > 0) {
         G.spawnT -= sim;
         if (G.spawnT <= 0) {
-          if (customers.length < 12) spawnCustomer();
+          if (customers.length < P().maxC) spawnCustomer();
           const n = Object.keys(G.done).length;
-          G.spawnT = Math.max(1.8, 6.0 - n * 0.28) * (3.5 / Math.max(1.2, G.rating)) * rand(0.8, 1.2);
+          G.spawnT = Math.max(1.8, 6.0 - n * 0.28) * (3.5 / Math.max(1.2, G.rating)) * rand(0.8, 1.2) * P().spawn;
         }
         customers.slice().forEach(c => updateCustomer(c, sim));
       }
@@ -1086,11 +1144,12 @@
       bar("t3FoodBar", "t3FoodTxt", G.food, "#fb923c");
       bar("t3DrinkBar", "t3DrinkTxt", D("cooler") ? G.drink : 0, "#38bdf8", D("cooler") ? null : "未上架");
       $("t3PauseBtn").textContent = G.paused ? "▶ 繼續" : "⏸ 暫停"; $("t3PauseBtn").classList.toggle("on", G.paused);
+      $("t3ModeBtn").textContent = P().label; $("t3ModeBtn").classList.toggle("on", G.mode === "challenge");
       $("t3SpeedBtn").textContent = `⏩ x${G.speed}`; $("t3SpeedBtn").classList.toggle("on", G.speed > 1);
       // 更新任務按鈕的資金狀態
       document.querySelectorAll("#t3Tasks .t3-go[data-cost]").forEach(b => b.classList.toggle("poor", G.money < +b.dataset.cost));
       // 奧客倒數
-      customers.forEach(c => { if (c.angry) { const bar = document.getElementById(`t3al-${c.id}`); if (bar) bar.style.width = `${Math.max(0, c.angryT / 28 * 100)}%`; } });
+      customers.forEach(c => { if (c.angry) { const bar = document.getElementById(`t3al-${c.id}`); if (bar) bar.style.width = `${Math.max(0, c.angryT / P().angryT * 100)}%`; } });
     }
     function renderTasks() {
       const L = LEVELS[Math.min(G.level, LEVELS.length - 1)];
@@ -1130,23 +1189,111 @@
       const v = VD[key]; if (!v) return "";
       return `<b>${esc(v.word)}</b> <span style="color:#9a3412">${esc(v.pos)}</span>｜${esc(v.zh)}<br><span style="color:#334155">例：${esc(v.example)}</span><br><span style="color:#64748b">${esc(v.exampleZh)}</span>`;
     }
-    function otherWords(key, n) { return shuffle(Object.keys(VD).filter(k => k !== key)).slice(0, n).map(k => VD[k].word); }
+    // 是非題（同一個課文重點換個方式問）
+    const TF = {
+      hook: [["In Paragraph 1, the shopper goes in for just one item but walks out with a whole bag of goodies.", true], ["In Paragraph 1, the shopper can’t find anything to buy in the store.", false]],
+      main: [["The passage mainly explains how convenience stores make us spend more money.", true], ["The passage mainly explains why convenience stores are cheaper than supermarkets.", false]],
+      eye1: [["“Eye level is buy level” means products we can easily see are more likely to be bought.", true], ["“Eye level is buy level” means expensive products should be hidden from shoppers.", false]],
+      eye2: [["Shop owners put their most profitable items at the average shopper’s eye level.", true], ["Shop owners put their most profitable items on the lowest shelves.", false]],
+      kids: [["Toys are placed on lower shelves so that children will surely see them.", true], ["Toys are placed on the top shelves so that children can’t reach them.", false]],
+      imp1: [["Candy bars are a typical example of an impulse purchase.", true], ["Big, expensive items are usually displayed for impulse purchases.", false]],
+      imp2: [["Small items near the cash registers are easy to grab while customers line up.", true], ["Customers can’t reach the items near the cash registers.", false]],
+      promo: [["Offers like “buy one, get one free” make small extras more attractive.", true], ["According to the passage, convenience stores never use special offers.", false]],
+      stay1: [["Studies show that the longer people stay in a store, the more they buy.", true], ["Studies show that people buy less when they stay longer in a store.", false]],
+      stay2: [["Shops set up bar-style seating to make customers stay longer.", true], ["Shops remove all seats so that customers leave quickly.", false]],
+      stay3: [["Customers who start off with a beverage may end up buying microwave dinners.", true], ["Customers who start off with a beverage never buy anything else.", false]],
+      aware: [["The writer suggests we be more aware of the stores’ clever strategies.", true], ["The writer suggests we stop going to convenience stores forever.", false]],
+      comp1: [["“The longer people stay, the more they buy.” is a correct sentence.", true], ["“The longer people stay, more they buy.” is a correct sentence.", false]],
+      comp2: [["“The more visible the products are, the easier it is to notice them.” is correct.", true], ["“More visible the products are, the easier it is to notice them.” is correct.", false]],
+      sothat: [["“Toys are on lower shelves so that kids will see them.” is a correct sentence.", true], ["“Toys are on lower shelves so that will see them.” is a correct sentence.", false]]
+    };
+    const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[.!?,]+$/g, "").replace(/\s+/g, " ").trim();
+    const splitList = s => String(s || "").split(/[,/]/).map(x => x.trim()).filter(x => x && x !== "—");
+    function pattern(ans) { return ans.split(" ").map(w => w.split("").map((ch, i) => i === 0 || !/[a-z]/i.test(ch) ? ch : "_").join(" ")).join("   "); }
+    function spellAnswer(key) { return VD[key].word.includes("(") ? key : VD[key].word; }
+    function exBlank(key) {
+      const v = VD[key]; if (!v) return null;
+      const words = key.split(" ");
+      const first = words[0] === "be" ? "(?:be|is|are|was|were|am|been)" : words[0].replace(/(e|y)$/, "") + "[a-z]*";
+      const rest = words.slice(1).map(w => "\\s+" + w.replace(/-/g, "\\-")).join("");
+      const m = v.example.match(new RegExp("\\b(" + first + rest + ")\\b", "i"));
+      if (!m) return null;
+      return { s: v.example.replace(m[1], "_____"), a: m[1] };
+    }
+    function related(a, b) {
+      const A = VD[a], B = VD[b];
+      const sa = splitList(A.synonyms).concat(splitList(A.antonyms), [A.word, a]).map(norm);
+      const sb = splitList(B.synonyms).concat(splitList(B.antonyms), [B.word, b]).map(norm);
+      return sa.some(x => sb.includes(x) || sb.some(y => y.includes(x) || x.includes(y)));
+    }
+    function otherKeys(key, n, filter) { return shuffle(Object.keys(VD).filter(k => k !== key && (!filter || filter(k)))).slice(0, n); }
     function mkQ(tag, prompt, ans, ds, explain, speak) { const opts = shuffle([ans].concat(ds)); return { tag, prompt, opts, ans: opts.indexOf(ans), explain, speak }; }
+    function mkType(tag, prompt, answers, hint, explain, speak) { return { type: "type", tag, prompt, answers, pattern: pattern(answers[0]), hint, explain, speak }; }
+    function wordQ(key) {
+      const v = VD[key]; if (!v) return null;
+      const syn = splitList(v.synonyms), ant = splitList(v.antonyms);
+      const fmts = ["z2e", "e2z", "def", "spell"];
+      if (CLOZE[key]) fmts.push("clozeMC", "clozeMC", "clozeType");
+      if (syn.length) fmts.push("syn");
+      if (ant.length) fmts.push("ant");
+      if (exBlank(key)) fmts.push("exType");
+      const f = pick(fmts), ex = vocabExplain(key);
+      if (f === "clozeMC") { const c = CLOZE[key]; return mkQ("📝 單字片語填空", c.s, c.a, c.d, ex, c.s.replace("___", c.a)); }
+      if (f === "clozeType") { const c = CLOZE[key]; return mkType("⌨️ 填空拼字", c.s.replace("___", "_____"), [c.a], `中文提示：${v.zh}（注意字形變化）`, ex, c.s.replace("___", c.a)); }
+      if (f === "z2e") return mkQ("🀄 中翻英", `「${v.zh}」的英文是？`, v.word, otherKeys(key, 3).map(k => VD[k].word), ex, v.word);
+      if (f === "e2z") return mkQ("🔤 英翻中", `“${v.word}” (${v.pos}) 是什麼意思？`, v.zh, otherKeys(key, 3, k => VD[k].zh !== v.zh).map(k => VD[k].zh), ex, v.word);
+      if (f === "def") return mkQ("📘 英英解釋", `Which word or phrase means: “${v.enDef}”?`, v.word, otherKeys(key, 3).map(k => VD[k].word), ex, v.word);
+      if (f === "syn") {
+        const a = pick(syn), bad = new Set(syn.map(norm));
+        const ds = shuffle(Object.keys(VD).filter(k => k !== key && !related(key, k)).flatMap(k => splitList(VD[k].synonyms))).filter(x => !bad.has(norm(x)));
+        const uniq = [...new Set(ds)].slice(0, 3);
+        return mkQ("🔁 同義字", `Which word or phrase is closest in meaning to “${v.word}”?`, a, uniq, ex + `<br>同義：${esc(v.synonyms)}`, v.word);
+      }
+      if (f === "ant") {
+        const a = pick(ant), bad = new Set(ant.map(norm).concat(syn.map(norm)));
+        const ds = shuffle(Object.keys(VD).filter(k => k !== key && !related(key, k)).flatMap(k => splitList(VD[k].synonyms))).filter(x => !bad.has(norm(x)));
+        const uniq = [...new Set(ds)].slice(0, 3);
+        return mkQ("↔️ 反義字", `Which word or phrase is OPPOSITE in meaning to “${v.word}”?`, a, uniq, ex + `<br>反義：${esc(v.antonyms)}`, v.word);
+      }
+      if (f === "exType") { const e = exBlank(key); return mkType("⌨️ 例句拼字", e.s, [e.a], `中文：${v.exampleZh}`, ex, v.example); }
+      const sp = spellAnswer(key);
+      return mkType("⌨️ 看中文拼單字", `請拼出：「${v.zh}」 ${v.pos}  ${v.kk}`, [sp, v.word], "", ex, sp);
+    }
+    function stratQ(key, isGrammar) {
+      const s = STRAT[key]; if (!s) return null;
+      const r = Math.random(), tf = TF[key];
+      if (isGrammar && r < 0.33) return mkType(s.tag + " · 拼寫", s.q.replace("___", "_____"), [s.a], "填入正確的字", `📖 ${esc(s.e)}`, s.q.replace("___", s.a));
+      if (tf && r > 0.6) {
+        const [stmt, truth] = pick(tf);
+        return { tag: s.tag + " · 是非題", prompt: `True or False?\n${stmt}`, opts: ["⭕ True", "❌ False"], ans: truth ? 0 : 1, explain: `📖 ${esc(s.e)}`, speak: stmt };
+      }
+      return mkQ(s.tag, s.q, s.a, s.d, `📖 ${esc(s.e)}`, s.q.includes("___") ? s.q.replace("___", s.a) : s.a);
+    }
     function makeQ(code) {
       const i = code.indexOf(":"), type = i < 0 ? code : code.slice(0, i), key = i < 0 ? "" : code.slice(i + 1);
-      if (type === "rand") return makeQ("c:" + pick(Object.keys(CLOZE)));
-      if (type === "c") { const c = CLOZE[key]; return mkQ("📝 單字片語填空", c.s, c.a, c.d, vocabExplain(key), c.s.replace("___", c.a)); }
-      if (type === "z") { const v = VD[key]; return mkQ("🀄 中翻英", `「${v.zh}」的英文是？`, v.word, otherWords(key, 3), vocabExplain(key), v.word); }
-      if (type === "v") { const v = VD[key]; return mkQ("🔤 英英解釋", `Which word or phrase means: “${v.enDef}”?`, v.word, otherWords(key, 3), vocabExplain(key), v.word); }
-      if (type === "s" || type === "g") { const s = STRAT[key]; return mkQ(s.tag, s.q, s.a, s.d, `📖 ${esc(s.e)}`, s.q.includes("___") ? s.q.replace("___", s.a) : s.a); }
+      if (type === "rand") return wordQ(pick(Object.keys(VD)));
+      if (type === "c" || type === "z" || type === "v" || type === "w") return wordQ(key);
+      if (type === "s") return stratQ(key, false);
+      if (type === "g") return stratQ(key, true);
       if (type === "cs") { const s = CS[key]; return mkQ("🗣️ 顧客服務英文", s.q, s.a, s.d, "💬 有禮貌、說明解決方法，才是好店長！", s.a); }
       return null;
     }
+    // 每次挑戰：題目順序打亂，並隨機把 1 題換成本關另一個單字（同關單字池）
+    function taskCodes(t) {
+      if (t.final) return finalCodes();
+      const codes = shuffle(t.codes);
+      const L = LEVELS[t.levelIdx];
+      const pool = (L.card.keys || []).map(k => "w:" + k).filter(c => !codes.includes("c:" + c.slice(2)) && !codes.includes("w:" + c.slice(2)));
+      if (pool.length && Math.random() < 0.7) {
+        const idx = codes.findIndex(c => /^(c|z|v):/.test(c));
+        if (idx >= 0) codes[idx] = pick(pool);
+      }
+      return codes;
+    }
     function finalCodes() {
-      const cl = shuffle(Object.keys(CLOZE)).slice(0, 2).map(k => "c:" + k);
-      const z = "z:" + pick(Object.keys(VD));
-      const st = shuffle(["s:eye1", "s:kids", "s:imp1", "s:imp2", "s:promo", "s:stay1", "s:stay3", "g:comp1", "g:sothat", "s:main"]).slice(0, 2);
-      return shuffle(cl.concat([z], st));
+      const ws = shuffle(Object.keys(VD)).slice(0, 3).map(k => "w:" + k);
+      const st = shuffle(["s:eye1", "s:kids", "s:imp1", "s:imp2", "s:promo", "s:stay1", "s:stay3", "g:comp1", "g:sothat", "s:main", "s:aware", "s:hook"]).slice(0, 2);
+      return shuffle(ws.concat(st));
     }
 
     let Q = null;
@@ -1161,6 +1308,15 @@
       const { opt, items, i } = Q;
       if (i >= items.length) return renderQuizResult();
       const q = items[i];
+      const body = q.type === "type" ? `
+        ${q.hint ? `<div style="margin-top:8px;font-size:14px;font-weight:800;color:#475569">💡 ${esc(q.hint)}</div>` : ""}
+        <div style="margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;font-weight:900;color:#9a3412;white-space:pre-wrap">${esc(q.pattern)} <span style="font-size:13px;color:#64748b">(${q.answers[0].replace(/[^a-z]/gi, "").length} letters)</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <input id="t3TypeIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="輸入英文答案…" style="flex:1;min-width:180px;padding:13px 14px;border-radius:14px;border:2.5px solid #cbd5e1;font-size:18px;font-weight:800;color:#0f172a" onkeydown="if(event.key==='Enter')T3.submitType()" />
+          <button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.submitType()">送出</button>
+          <button class="t3-big" style="background:#e2e8f0;color:#334155" onclick="T3.submitType(true)">🤔 不會</button>
+        </div>`
+        : `<div id="t3Opts">${q.opts.map((o, k) => `<button class="t3-qopt" onclick="T3.answer(${k})">${q.opts.length > 2 ? String.fromCharCode(65 + k) + ". " : ""}${esc(o)}</button>`).join("")}</div>`;
       showModal(`
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
           <div><div style="font-size:12px;font-weight:900;color:#9a3412">${esc(opt.title)}</div>
@@ -1168,21 +1324,18 @@
           <div style="font-size:12px;font-weight:900;background:#0f172a;color:#fde047;padding:5px 11px;border-radius:999px">第 ${i + 1} / ${items.length} 題 · 答對 ${Q.correct}（需 ${opt.need}）</div>
         </div>
         <div style="margin-top:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:900;background:#ffedd5;color:#9a3412;padding:3px 9px;border-radius:8px;border:1px solid #fdba74">${esc(q.tag)}</span></div>
-        <div style="font-size:21px;font-weight:900;line-height:1.5;margin-top:8px;color:#020617">${esc(q.prompt)}</div>
-        <div id="t3Opts">${q.opts.map((o, k) => `<button class="t3-qopt" onclick="T3.answer(${k})">${String.fromCharCode(65 + k)}. ${esc(o)}</button>`).join("")}</div>
+        <div style="font-size:21px;font-weight:900;line-height:1.5;margin-top:8px;color:#020617;white-space:pre-line">${esc(q.prompt)}</div>
+        ${body}
         <div id="t3Fb"></div>
         ${opt.cancel !== false ? `<div style="text-align:right;margin-top:12px"><button class="t3-big" style="background:#e2e8f0;color:#334155;font-size:13px;padding:8px 14px" onclick="T3.quizCancel()">先離開</button></div>` : ""}
       `);
+      if (q.type === "type") setTimeout(() => { const el = $("t3TypeIn"); if (el) el.focus(); }, 80);
     }
-    function answer(k) {
-      if (!Q || Q.answered) return;
-      Q.answered = true;
-      const q = Q.items[Q.i], ok = k === q.ans;
-      document.querySelectorAll("#t3Opts .t3-qopt").forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add("ok"); else if (idx === k) b.classList.add("no"); });
+    function showFeedback(ok, correctText, q) {
       if (ok) { Q.correct++; G.stars += 10; sfx("ok"); } else sfx("buzz");
       $("t3Fb").innerHTML = `
         <div style="margin-top:12px;padding:12px 14px;border-radius:14px;border:2px solid ${ok ? "#10b981" : "#e11d48"};background:${ok ? "#ecfdf5" : "#fff1f2"};font-size:14.5px;font-weight:700;line-height:1.6">
-          <div style="font-weight:900;font-size:16px;color:${ok ? "#047857" : "#be123c"}">${ok ? "✅ 答對了！+10⭐" : "❌ 正確答案：" + esc(q.opts[q.ans])}</div>
+          <div style="font-weight:900;font-size:16px;color:${ok ? "#047857" : "#be123c"}">${ok ? "✅ 答對了！+10⭐" : "❌ 正確答案：" + esc(correctText)}</div>
           ${q.explain ? `<div style="margin-top:4px">${q.explain}</div>` : ""}
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
@@ -1190,6 +1343,24 @@
           <button class="t3-big" style="background:#f97316;color:#fff" onclick="T3.nextQ()">${Q.i + 1 < Q.items.length ? "下一題 →" : "看結果 →"}</button>
         </div>`;
       renderHUD();
+    }
+    function answer(k) {
+      if (!Q || Q.answered) return;
+      Q.answered = true;
+      const q = Q.items[Q.i], ok = k === q.ans;
+      document.querySelectorAll("#t3Opts .t3-qopt").forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add("ok"); else if (idx === k) b.classList.add("no"); });
+      showFeedback(ok, q.opts[q.ans], q);
+    }
+    function submitType(giveUp) {
+      if (!Q || Q.answered) return;
+      const q = Q.items[Q.i]; if (q.type !== "type") return;
+      const el = $("t3TypeIn"), val = el ? el.value : "";
+      if (!giveUp && !val.trim()) { if (el) el.focus(); return; }
+      Q.answered = true;
+      const ok = !giveUp && q.answers.some(a => norm(a) === norm(val));
+      if (el) { el.disabled = true; el.style.borderColor = ok ? "#10b981" : "#e11d48"; el.style.background = ok ? "#d1fae5" : "#ffe4e6"; }
+      document.querySelectorAll("#t3ModalBox .t3-big").forEach(b => { if (/送出|不會/.test(b.textContent)) b.disabled = true; });
+      showFeedback(ok, q.answers[0], q);
     }
     function nextQ() { if (!Q) return; Q.i++; Q.answered = false; renderQuiz(); }
     function renderQuizResult() {
@@ -1222,7 +1393,7 @@
       if (t.levelIdx !== G.level) { toast("🔒 請先完成目前關卡的任務！"); return; }
       if (G.money < t.cost) { toast(`💸 資金不足！還差 $${Math.ceil(t.cost - G.money)}，先讓顧客上門消費吧！`); return; }
       const runQuiz = () => openQuiz({
-        title: `${t.icon} 任務：${t.title}`, sub: t.cost ? `通過考核後花費 $${t.cost} 立即建造` : "", codes: t.final ? finalCodes : t.codes, need: t.need,
+        title: `${t.icon} 任務：${t.title}`, sub: t.cost ? `通過考核後花費 $${t.cost} 立即建造` : "", codes: () => taskCodes(t), need: t.need,
         successText: t.final ? "👑 你已精通 Lesson 8 所有超商行銷心理學！" : `「${t.title}」馬上出現在店裡！`,
         onDone: passed => { if (passed) completeTask(t); }
       });
@@ -1356,7 +1527,7 @@
     function resolveComplaint(c) {
       if (!c || !c.angry || modalOpen()) return;
       const cp = COMPLAINTS[c.angry];
-      const code = Math.random() < 0.6 ? "cs:" + cp.cs : "rand";
+      const code = Math.random() < 0.5 ? "cs:" + cp.cs : "rand";
       openQuiz({
         title: `${cp.icon} 奧客：${cp.who}`, sub: `「${cp.msg}」答對就能安撫顧客！（永久解法：${cp.fix}）`, codes: [code], need: 1, instant: true, cancel: false,
         successText: "顧客被你的專業英文服務感動了！",
@@ -1394,7 +1565,8 @@
           <div style="padding:11px;border-radius:14px;background:#eff6ff;border:2px solid #93c5fd">🍱 <b>記得補貨</b>：食物、飲料賣完會有人抱怨。畫面下方可以補貨</div>
           <div style="padding:11px;border-radius:14px;background:#faf5ff;border:2px solid #d8b4fe">🃏 <b>收集策略卡</b>：6 個關卡對應課文 P1–P5，通關就得到重點卡</div>
           <div style="padding:11px;border-radius:14px;background:#f8fafc;border:2px solid #cbd5e1">🎥 <b>操作 3D</b>：拖曳旋轉、滾輪／雙指縮放，或按下方視角按鈕</div>
-        </div>`;
+        </div>
+        <div style="margin-top:9px;font-size:13px;font-weight:700;color:#475569;line-height:1.5">🌿 覺得太忙？右上角可隨時切換「輕鬆／挑戰」模式，也可以按 ⏸ 暫停。題目每次都會隨機換題型（選擇、是非、拼字），多玩幾次也不會一樣！</div>`;
     }
     function bookBox(big) {
       return `<div style="margin-top:12px;padding:${big ? "14px 16px" : "10px 12px"};border-radius:16px;background:#eff6ff;border:2.5px solid #3b82f6;text-align:left">
@@ -1418,6 +1590,21 @@
         </div>
         <div style="margin-top:10px;font-size:13px;font-weight:800;color:#64748b">💡 遊戲中的 P1–P5 對應課本的第 1–5 段，Lv4 是延伸的顧客服務英文。</div>`);
     }
+    function modePick() {
+      const b = (m, t, d) => `<button onclick="T3.setMode('${m}')" style="flex:1;min-width:200px;text-align:left;padding:10px 13px;border-radius:14px;cursor:pointer;border:2.5px solid ${G.mode === m ? "#f97316" : "#cbd5e1"};background:${G.mode === m ? "#fff7ed" : "#fff"}">
+        <div style="font-size:15px;font-weight:900;color:#0f172a">${G.mode === m ? "✅ " : ""}${t}</div><div style="font-size:12px;font-weight:700;color:#64748b;margin-top:2px">${d}</div></button>`;
+      return `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        ${b("relax", "🌿 輕鬆模式（建議第一次玩）", "顧客少、奧客少又有耐心，專心答題")}
+        ${b("challenge", "🔥 挑戰模式", "人潮多、奧客多，考驗手忙腳亂的店長")}
+      </div>`;
+    }
+    function setMode(m) {
+      const nameIn = $("t3NameIn");
+      if (nameIn) G.name = nameIn.value;
+      G.mode = m;
+      if (nameIn && !G.started) showStart(); else toast(m === "relax" ? "🌿 已切換輕鬆模式：顧客和奧客變少了" : "🔥 已切換挑戰模式：人潮和奧客變多了！");
+      renderHUD();
+    }
     function showStart() {
       showModal(`
         <div style="text-align:center">
@@ -1428,6 +1615,7 @@
         </div>
         ${bookBox(true)}
         ${helpHtml()}
+        ${modePick()}
         <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">
           <input id="t3NameIn" maxlength="10" placeholder="輸入店長名字（例：Daphne）" value="${esc(G.name || "")}" style="flex:1;min-width:200px;max-width:320px;padding:12px 14px;border-radius:14px;border:2.5px solid #cbd5e1;font-size:16px;font-weight:800;color:#0f172a" onkeydown="if(event.key==='Enter')T3.begin()" />
           <button class="t3-big" style="background:linear-gradient(90deg,#f97316,#e11d48);color:#fff;font-size:17px" onclick="T3.begin()">🔔 開店營業！</button>
@@ -1504,6 +1692,7 @@
     }
 
     window.T3 = {
+      submitType, setMode, toggleMode: () => setMode(G.mode === "relax" ? "challenge" : "relax"),
       open, close, showBook, startTask, answer, nextQ, quizDone, quizRetry, quizCancel, nextLevel, showCards, restock, begin, restart,
       speak: () => { if (Q && Q.items[Q.i]) speakText(Q.items[Q.i].speak); },
       closeModal: () => { SG = null; Q = null; hideModal(); },
