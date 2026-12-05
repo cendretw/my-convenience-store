@@ -452,7 +452,7 @@
     const P = () => MODES[G.mode] || MODES.relax;
     function resetState() {
       Object.assign(G, { started: false, ended: false, paused: false, speed: 1, money: 150, stars: 0, rating: 3.5, served: 0, earned: 0,
-        level: 0, done: {}, food: 80, drink: 80, logs: [], spawnT: 1.5, angry: 0, lastChime: 0, lastCoin: 0, cards: [], name: G.name || "", mode: G.mode || "relax" });
+        level: 0, done: {}, food: 80, drink: 80, logs: [], spawnT: 1.5, angry: 0, lastChime: 0, lastCoin: 0, cards: [], name: G.name || "", mode: G.mode || "relax", usedQ: null, tfLast: null });
     }
     resetState();
     const D = id => !!G.done[id];
@@ -1191,21 +1191,21 @@
     }
     // 是非題（同一個課文重點換個方式問）
     const TF = {
-      hook: [["In Paragraph 1, the shopper goes in for just one item but walks out with a whole bag of goodies.", true], ["In Paragraph 1, the shopper can’t find anything to buy in the store.", false]],
-      main: [["The passage mainly explains how convenience stores make us spend more money.", true], ["The passage mainly explains why convenience stores are cheaper than supermarkets.", false]],
-      eye1: [["“Eye level is buy level” means products we can easily see are more likely to be bought.", true], ["“Eye level is buy level” means expensive products should be hidden from shoppers.", false]],
-      eye2: [["Shop owners put their most profitable items at the average shopper’s eye level.", true], ["Shop owners put their most profitable items on the lowest shelves.", false]],
-      kids: [["Toys are placed on lower shelves so that children will surely see them.", true], ["Toys are placed on the top shelves so that children can’t reach them.", false]],
-      imp1: [["Candy bars are a typical example of an impulse purchase.", true], ["Big, expensive items are usually displayed for impulse purchases.", false]],
-      imp2: [["Small items near the cash registers are easy to grab while customers line up.", true], ["Customers can’t reach the items near the cash registers.", false]],
-      promo: [["Offers like “buy one, get one free” make small extras more attractive.", true], ["According to the passage, convenience stores never use special offers.", false]],
-      stay1: [["Studies show that the longer people stay in a store, the more they buy.", true], ["Studies show that people buy less when they stay longer in a store.", false]],
-      stay2: [["Shops set up bar-style seating to make customers stay longer.", true], ["Shops remove all seats so that customers leave quickly.", false]],
-      stay3: [["Customers who start off with a beverage may end up buying microwave dinners.", true], ["Customers who start off with a beverage never buy anything else.", false]],
-      aware: [["The writer suggests we be more aware of the stores’ clever strategies.", true], ["The writer suggests we stop going to convenience stores forever.", false]],
-      comp1: [["“The longer people stay, the more they buy.” is a correct sentence.", true], ["“The longer people stay, more they buy.” is a correct sentence.", false]],
-      comp2: [["“The more visible the products are, the easier it is to notice them.” is correct.", true], ["“More visible the products are, the easier it is to notice them.” is correct.", false]],
-      sothat: [["“Toys are on lower shelves so that kids will see them.” is a correct sentence.", true], ["“Toys are on lower shelves so that will see them.” is a correct sentence.", false]]
+      hook: [["In Paragraph 1, the shopper goes in for just one item but walks out with a whole bag of goodies.", true], ["In Paragraph 1, the shopper can’t find anything to buy in the store.", false], ["In Paragraph 1, the shopper plans to buy many things before entering the store.", false]],
+      main: [["The passage mainly explains how convenience stores make us spend more money.", true], ["The passage mainly explains why convenience stores are cheaper than supermarkets.", false], ["The writer thinks we should never shop at convenience stores.", false]],
+      eye1: [["“Eye level is buy level” means products we can easily see are more likely to be bought.", true], ["“Eye level is buy level” means expensive products should be hidden from shoppers.", false], ["“Eye level is buy level” means products on the bottom shelf sell the best.", false]],
+      eye2: [["Shop owners put their most profitable items at the average shopper’s eye level.", true], ["Shop owners put their most profitable items on the lowest shelves.", false], ["Shop owners usually hide their most profitable items behind the counter.", false]],
+      kids: [["Toys are placed on lower shelves so that children will surely see them.", true], ["Toys are placed on the top shelves so that children can’t reach them.", false], ["Toys are placed at adults’ eye level so that parents will buy them.", false]],
+      imp1: [["Candy bars are a typical example of an impulse purchase.", true], ["Big, expensive items are usually displayed for impulse purchases.", false], ["Impulse purchases are usually planned before customers enter the store.", false]],
+      imp2: [["Small items near the cash registers are easy to grab while customers line up.", true], ["Customers can’t reach the items near the cash registers.", false], ["Small, cheap items are displayed near the entrance so customers see them first.", false]],
+      promo: [["Offers like “buy one, get one free” make small extras more attractive.", true], ["According to the passage, convenience stores never use special offers.", false], ["Special offers make small extras less attractive to customers.", false]],
+      stay1: [["Studies show that the longer people stay in a store, the more they buy.", true], ["Studies show that people buy less when they stay longer in a store.", false], ["Studies show that how long people stay has nothing to do with how much they buy.", false]],
+      stay2: [["Shops set up bar-style seating to make customers stay longer.", true], ["Shops remove all seats so that customers leave quickly.", false], ["Shops set up seating areas so that customers will spend less time inside.", false]],
+      stay3: [["Customers who start off with a beverage may end up buying microwave dinners.", true], ["Customers who start off with a beverage never buy anything else.", false], ["Customers who sit in the store usually get less hungry over time.", false]],
+      aware: [["The writer suggests we be more aware of the stores’ clever strategies.", true], ["The writer suggests we stop going to convenience stores forever.", false], ["The writer says it is impossible to avoid the stores’ traps.", false]],
+      comp1: [["“The longer people stay, the more they buy.” is a correct sentence.", true], ["“The longer people stay, more they buy.” is a correct sentence.", false], ["“The long people stay, the more they buy.” is a correct sentence.", false]],
+      comp2: [["“The more visible the products are, the easier it is to notice them.” is correct.", true], ["“More visible the products are, the easier it is to notice them.” is correct.", false], ["“The more visible the products are, the easy it is to notice them.” is correct.", false]],
+      sothat: [["“Toys are on lower shelves so that kids will see them.” is a correct sentence.", true], ["“Toys are on lower shelves so that will see them.” is a correct sentence.", false], ["“Toys are on lower shelves so that will kids see them.” is a correct sentence.", false]]
     };
     const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[.!?,]+$/g, "").replace(/\s+/g, " ").trim();
     const splitList = s => String(s || "").split(/[,/]/).map(x => x.trim()).filter(x => x && x !== "—");
@@ -1229,13 +1229,41 @@
     function otherKeys(key, n, filter) { return shuffle(Object.keys(VD).filter(k => k !== key && (!filter || filter(k)))).slice(0, n); }
     function mkQ(tag, prompt, ans, ds, explain, speak) { const opts = shuffle([ans].concat(ds)); return { tag, prompt, opts, ans: opts.indexOf(ans), explain, speak }; }
     function mkType(tag, prompt, answers, hint, explain, speak) { return { type: "type", tag, prompt, answers, pattern: pattern(answers[0]), hint, explain, speak }; }
+    const POS_NAME = { adj: "形容詞 adj.", adv: "副詞 adv.", n: "名詞 n." };
+    const v_word = k => VD[k].word;
+    function posCat(k) {
+      const p = VD[k].pos;
+      if (/^adj\./.test(p)) return "adj";
+      if (/^adv\./.test(p)) return "adv";
+      if (/^n\./.test(p) && !/v/.test(p.replace(/^n\./, ""))) return "n";
+      return null;
+    }
+    function oddMeaningQ(key) {
+      const v = VD[key], syn = splitList(v.synonyms), ant = splitList(v.antonyms);
+      if (syn.length < 2 || !ant.length) return null;
+      const group = [v.word].concat(shuffle(syn).slice(0, 2)), odd = pick(ant);
+      if (group.map(norm).includes(norm(odd))) return null;
+      return mkQ("🧩 找出不同類", `下面哪一個和其他三個「意思不同類」？\nWhich one does NOT belong?`, odd, group,
+        `<b>${esc(group.join("、"))}</b> 意思相近（都和 ${esc(v.word)}「${esc(v.zh)}」同義）；<b>${esc(odd)}</b> 是反義字。<br>${vocabExplain(key)}`, group.join(", ") + ". " + odd);
+    }
+    function oddPosQ(key) {
+      const cat = posCat(key); if (!cat) return null;
+      const others = Object.keys(POS_NAME).filter(c => c !== cat && Object.keys(VD).filter(k => posCat(k) === c && !VD[k].word.includes(" ")).length >= 3);
+      if (!others.length) return null;
+      const c2 = pick(others), group = shuffle(Object.keys(VD).filter(k => posCat(k) === c2 && !VD[k].word.includes(" "))).slice(0, 3);
+      if (group.length < 3) return null;
+      const list = group.concat([key]).map(k => `${esc(VD[k].word)}（${POS_NAME[posCat(k)]}）`).join("、");
+      return mkQ("🧩 詞性歸類", `下面哪一個字的「詞性」和其他三個不同？`, v_word(key), group.map(v_word), `${list}<br>👉 ${esc(VD[key].word)} 是${POS_NAME[cat]}，其他三個是${POS_NAME[c2]}。`, group.concat([key]).map(v_word).join(", "));
+    }
     function wordQ(key) {
       const v = VD[key]; if (!v) return null;
       const syn = splitList(v.synonyms), ant = splitList(v.antonyms);
       const fmts = ["z2e", "e2z", "def", "spell"];
       if (CLOZE[key]) fmts.push("clozeMC", "clozeMC", "clozeType");
-      if (syn.length) fmts.push("syn");
-      if (ant.length) fmts.push("ant");
+      if (syn.length) fmts.push("syn", "syn");
+      if (ant.length) fmts.push("ant", "ant");
+      if (syn.length >= 2 && ant.length) fmts.push("oddMeaning", "oddMeaning");
+      if (posCat(key)) fmts.push("oddPos");
       if (exBlank(key)) fmts.push("exType");
       const f = pick(fmts), ex = vocabExplain(key);
       if (f === "clozeMC") { const c = CLOZE[key]; return mkQ("📝 單字片語填空", c.s, c.a, c.d, ex, c.s.replace("___", c.a)); }
@@ -1255,6 +1283,8 @@
         const uniq = [...new Set(ds)].slice(0, 3);
         return mkQ("↔️ 反義字", `Which word or phrase is OPPOSITE in meaning to “${v.word}”?`, a, uniq, ex + `<br>反義：${esc(v.antonyms)}`, v.word);
       }
+      if (f === "oddMeaning") { const q = oddMeaningQ(key); if (q) return q; }
+      if (f === "oddPos") { const q = oddPosQ(key); if (q) return q; }
       if (f === "exType") { const e = exBlank(key); return mkType("⌨️ 例句拼字", e.s, [e.a], `中文：${v.exampleZh}`, ex, v.example); }
       const sp = spellAnswer(key);
       return mkType("⌨️ 看中文拼單字", `請拼出：「${v.zh}」 ${v.pos}  ${v.kk}`, [sp, v.word], "", ex, sp);
@@ -1264,34 +1294,65 @@
       const r = Math.random(), tf = TF[key];
       if (isGrammar && r < 0.33) return mkType(s.tag + " · 拼寫", s.q.replace("___", "_____"), [s.a], "填入正確的字", `📖 ${esc(s.e)}`, s.q.replace("___", s.a));
       if (tf && r > 0.6) {
-        const [stmt, truth] = pick(tf);
+        // 平衡分配：上一題是 True，這題 75% 機會出 False（反之亦然）
+        const want = G.tfLast == null ? Math.random() < 0.5 : (Math.random() < 0.75 ? !G.tfLast : G.tfLast);
+        const pool = tf.filter(x => x[1] === want);
+        const [stmt, truth] = pick(pool.length ? pool : tf);
+        G.tfLast = truth;
         return { tag: s.tag + " · 是非題", prompt: `True or False?\n${stmt}`, opts: ["⭕ True", "❌ False"], ans: truth ? 0 : 1, explain: `📖 ${esc(s.e)}`, speak: stmt };
       }
       return mkQ(s.tag, s.q, s.a, s.d, `📖 ${esc(s.e)}`, s.q.includes("___") ? s.q.replace("___", s.a) : s.a);
     }
     function makeQ(code) {
       const i = code.indexOf(":"), type = i < 0 ? code : code.slice(0, i), key = i < 0 ? "" : code.slice(i + 1);
-      if (type === "rand") return wordQ(pick(Object.keys(VD)));
+      if (type === "rand") return makeQ(randKeyCode());
       if (type === "c" || type === "z" || type === "v" || type === "w") return wordQ(key);
       if (type === "s") return stratQ(key, false);
       if (type === "g") return stratQ(key, true);
       if (type === "cs") { const s = CS[key]; return mkQ("🗣️ 顧客服務英文", s.q, s.a, s.d, "💬 有禮貌、說明解決方法，才是好店長！", s.a); }
       return null;
     }
-    // 每次挑戰：題目順序打亂，並隨機把 1 題換成本關另一個單字（同關單字池）
+    // ===== 同一關不重複出題：記錄本關用過的單字，換題時避開 =====
+    function usedBox() {
+      if (!G.usedQ || G.usedQ.lv !== G.level) G.usedQ = { lv: G.level, keys: [] };
+      return G.usedQ;
+    }
+    function freshKey(prefer, taken) {
+      const all = Object.keys(VD);
+      const cand = shuffle(prefer || []).find(k => VD[k] && !taken.has(k)) || shuffle(all).find(k => !taken.has(k));
+      if (cand) return cand;
+      // 全部單字都用過了才重新開始（極少發生）
+      const box = usedBox(); box.keys = []; taken.clear();
+      return pick(prefer && prefer.length ? prefer : all);
+    }
+    const vocabKeyOf = c => { const m = /^(c|z|v|w):(.+)$/.exec(c); return m ? m[2] : null; };
     function taskCodes(t) {
       if (t.final) return finalCodes();
-      const codes = shuffle(t.codes);
-      const L = LEVELS[t.levelIdx];
-      const pool = (L.card.keys || []).map(k => "w:" + k).filter(c => !codes.includes("c:" + c.slice(2)) && !codes.includes("w:" + c.slice(2)));
-      if (pool.length && Math.random() < 0.7) {
-        const idx = codes.findIndex(c => /^(c|z|v):/.test(c));
-        if (idx >= 0) codes[idx] = pick(pool);
-      }
+      const box = usedBox(), taken = new Set(box.keys);
+      const levelPool = (LEVELS[t.levelIdx].card.keys || []).filter(k => VD[k]);
+      const codes = shuffle(t.codes).map(c => {
+        const k = vocabKeyOf(c);
+        if (!k) return c;
+        // 已出過 → 一定換；沒出過 → 30% 機率換成本關其他單字增加變化
+        let nk = k;
+        if (taken.has(k) || Math.random() < 0.3) nk = freshKey(levelPool.filter(x => x !== k), taken);
+        if (taken.has(nk)) nk = freshKey(levelPool, taken);
+        taken.add(nk);
+        return "w:" + nk;
+      });
+      box.keys = [...taken];
       return codes;
     }
+    function randKeyCode() {
+      const box = usedBox(), taken = new Set(box.keys);
+      const k = freshKey((LEVELS[Math.min(G.level, LEVELS.length - 1)].card.keys || []), taken);
+      taken.add(k); box.keys = [...taken];
+      return "w:" + k;
+    }
     function finalCodes() {
-      const ws = shuffle(Object.keys(VD)).slice(0, 3).map(k => "w:" + k);
+      const box = usedBox(), taken = new Set(box.keys);
+      const ws = [0, 1, 2].map(() => { const k = freshKey(null, taken); taken.add(k); return "w:" + k; });
+      box.keys = [...taken];
       const st = shuffle(["s:eye1", "s:kids", "s:imp1", "s:imp2", "s:promo", "s:stay1", "s:stay3", "g:comp1", "g:sothat", "s:main", "s:aware", "s:hook"]).slice(0, 2);
       return shuffle(ws.concat(st));
     }
